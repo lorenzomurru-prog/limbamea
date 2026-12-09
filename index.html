@@ -1713,7 +1713,7 @@
       </svg>
       <span>Limba Mea</span>
     </div>
-    <p class="auth-mission"><em>Limba mea</em>, «la mia lingua». Limba Mea nasce per <strong>tenere viva la lingua sarda</strong>. Ogni anno il sardo perde parlanti: qui lo impari con lezioni brevi, frasi reali e giochi, nella varietà del tuo paese. Un patrimonio di secoli — impararlo è un piccolo gesto per non lasciarlo scomparire.</p>
+    <p class="auth-mission" id="authMission"><em>Limba mea</em>, «la mia lingua». Limba Mea nasce per <strong>tenere viva la lingua sarda</strong>. Ogni anno il sardo perde parlanti: qui lo impari con lezioni brevi, parole, proverbi e giochi, partendo dal logudorese-nuorese. Le altre varietà arriveranno con l'aiuto di chi le parla. Un patrimonio di secoli: impararlo è un piccolo gesto per non lasciarlo scomparire.</p>
     <h2 id="authTitle">Intra in Limba Mea</h2>
     <p id="authSub">Bentornadu! Accedi per continuare a imparare.</p>
     <label for="authUser">Nome utente</label>
@@ -1803,7 +1803,8 @@ const TESTI_LIBERA = /*TESTI_LIBERA*/{
   "aboutP": "Per imparare e ricordare il sardo. Dizionario: Apertium sardo-italiano (GPL-3.0), Vocabolario sardo-italiano di Giovanni Spano (1851) e Dizionariu sardu-italianu di Vincenzo Porru (1866), di pubblico dominio. Unità tematiche, dialoghi e grafica sono scritti per Limba Mea.",
   "revIntroP": "Il dizionario viene da fonti libere, ma Spano e Porru sono letti da scansioni dell'Ottocento: le voci con una sola fonte e i dialoghi sono da verificare. Se parli sardo, dì se ogni voce è giusta. I giudizi restano su questo dispositivo: <strong>esportali</strong> e mandali a chi cura l'app. Le voci giuste ricevono il badge «verificata»; quelle sbagliate spariscono (o usano la tua correzione).",
   "gramIntroP": "Le basi del sardo logudorese-nuorese: articoli, plurali, i verbi èssere e àere, le vocali.",
-  "gramSrcP": "Regole generali della lingua; esempi scritti per Limba Mea."
+  "gramSrcP": "Regole generali della lingua; esempi scritti per Limba Mea.",
+  "authMission": "<em>Limba mea</em>, «la mia lingua». Limba Mea nasce per <strong>tenere viva la lingua sarda</strong>. Ogni anno il sardo perde parlanti: qui lo impari con lezioni brevi, parole, proverbi e giochi, partendo dal logudorese-nuorese. Le altre varietà arriveranno con l'aiuto di chi le parla. Un patrimonio di secoli: impararlo è un piccolo gesto per non lasciarlo scomparire."
 }/*FINE_TESTI_LIBERA*/;
 function applyFonteTexts() {
   if (LIBERA) for (const [id, html] of Object.entries(TESTI_LIBERA)) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
