@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Costruisce i dati della VERSIONE LIBERA di Limba Mea, solo da fonti libere:
+
+  * Apertium sardo-italiano (apertium-srd-ita, licenza GPL-3.0): il dizionario
+    bilingue del progetto Apertium, basato sullo standard LSC. Base per il
+    logudorese-nuorese.
+  * Giovanni Spano, «Vocabolario sardo-italiano e italiano-sardo» (Cagliari,
+    1851-52), pubblico dominio. Dalla parte italiano-sardo si prendono le forme
+    per zona: Log. (logudorese), Mer. (meridionale/campidanese),
+    Set. (settentrionale, usato per il sassarese), Gal. (gallurese),
+    Dial. Com. (comune a tutte).
+  * Vincenzo Raimondo Porru, «Dizionariu sardu-italianu» (2ª ed. 1866),
+    pubblico dominio. Base per il campidanese.
+
+Le scansioni di Spano e Porru vengono da archive.org (OCR). L'OCR ha errori,
+per questo:
+  * una forma presa da Spano entra solo se compare almeno 2 volte nel suo
+    testo (un errore di OCR è casuale e quasi mai si ripete uguale);
+  * una glossa italiana (Spano o Porru) deve essere un lemma italiano noto
+    ad Apertium.
+Una parola attestata da due fonti indipendenti riceve il badge «due fonti».
+
+Lo script usa soltanto le fonti elencate qui sopra.
+
+Uso:
+    python3 tools/build_libera.py
+Scrive data/boc-<varietà>.js e data-libera/cursu-<varietà>.js.
+I dialoghi (bozze) e i proverbi sono in tools/libera_contenuti.py.
+"""
+
+import collections
+import json
+import os
+import re
+import sys
+import unicodedata
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CACHE = os.path.join(ROOT, "tools", ".cache", "libera")
+OUT = os.path.join(ROOT, "data")
+
+SOURCES = {
+    "apertium-srd-ita.srd-ita.dix": "https://raw.githubusercontent.com/apertium/apertium-srd-ita/master/apertium-srd-ita.srd-ita.dix",
+    "vocabolariosardo00spanuoft.txt": "https://archive.org/download/vocabolariosardo00spanuoft/vocabolariosardo00spanuoft_djvu.txt",
+    "dizionariusardui00porruoft.txt": "https://archive.org/download/dizionariusardui00porruoft/dizionariusardui00porruoft_djvu.txt",
+}
+
+SRC_LABEL = {"A": "Apertium (GPL)", "S": "Spano 1851", "P": "Porru 1866"}
+
+POS = {
+    "n": "sostantivo", "adj": "aggettivo", "vblex": "verbo", "adv": "avverbio",
+    "ij": "interiezione", "num": "numerale", "pr": "preposizione", "prn": "pronome",
+    "det": "determinante", "cnjcoo": "congiunzione", "cnjsub": "congiunzione",
+    "cnjadv": "congiunzione", "preadv": "avverbio", "rel": "pronome",
+}
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", s.lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn").strip()
+
+
+def ita_clean(w):
+    """Spano scrive gli accenti tonici (Fratèrno, Abbandóno): si tolgono tranne
+    sull'ultima vocale (città, virtù)."""
+    w = unicodedata.normalize("NFC", w.strip().lower())
+    out = []
+    for k, ch in enumerate(w):
+        if k < len(w) - 1 and ch in "àèéìòóù":
+            ch = unicodedata.normalize("NFD", ch)[0]
+        out.append(ch)
+    return "".join(out)
+
+
+def fetch(name):
+    os.makedirs(CACHE, exist_ok=True)
+    path = os.path.join(CACHE, name)
+    if not os.path.exists(path) or os.path.getsize(path) < 1000:
+        print("scarico", name, "…")
+        urllib.request.urlretrieve(SOURCES[name], path)
+    return unicodedata.normalize("NFC", open(path, encoding="utf-8").read())
+
+
+# abbreviazioni dei due vocabolari che l'OCR fa sembrare parole
+ABBR = set("""sm sf sp dim add ag agg avv pi pl com log mer set sei gal dial prov lat ital ass np va vn vr
+part cast cat fig ant med bot zool cor coni pop dicesi cioè ecc qui per del dei con una uno che non
+iron scherz volg term mil mar eccl leg arch poet raro cont""".split())
+
+PLAUSIBLE = re.compile(r"^[a-zàèéìòóùü'’]+(?: [a-zàèéìòóùü'’]+){0,2}$")
+
+
+def plausible_sard(f):
+    if not PLAUSIBLE.match(f) or not (2 <= len(f) <= 24):
+        return False
+    if re.search(r"(?<![cg])h|[kwy]|(.)\1\1", f):         # h isolata, lettere estranee, triple
+        return False
+    return True
+
+
+# --------------------------------------------------------------- Apertium
+def parse_apertium():
+    t = fetch("apertium-srd-ita.srd-ita.dix")
+    out = []
+    for m in re.finditer(r"<e\b([^>]*)>(.*?)</e>", t, re.S):
+        attrs, body = m.groups()
+        lr = re.search(r"<l>(.*?)</l>\s*<r>(.*?)</r>", body, re.S)
+        if not lr:
+            continue
+        l, r = lr.groups()
+        tags = re.findall(r'<s n="([^"]+)"/>', l)
+        if not tags or tags[0] not in POS:
+            continue
+
+        def lemma(x):
+            x = re.sub(r"<b/>", " ", x)
+            x = re.sub(r"</?g>|<j/>|<a/>", "", x)
+            return re.sub(r'<s n="[^"]+"/>', "", x).strip()
+
+        s, i = lemma(l), lemma(r)
+        if not s or not i or not plausible_sard(s.lower()) or s[0].isupper():
+            continue
+        cat = POS[tags[0]]
+        if tags[0] == "n":
+            g = "m" if "m" in tags else "f" if "f" in tags else ""
+            cat = "sostantivo" + (" " + g + "." if g else "")
+        d = re.search(r'\br="(\w+)"', attrs)
+        out.append({"s": s, "i": i, "c": cat, "dir": d.group(1) if d else ""})
+    return out
+
+
+# --------------------------------------------------------------- Spano
+ZONE_RE = re.compile(r"\b(Log|Mer|Set|Gal|Dial\.\s*Com)\.\s+")
+
+
+def parse_spano():
+    """-> (voci [(italiano, {zona: [forme]})], frequenze dei token)"""
+    t = fetch("vocabolariosardo00spanuoft.txt")
+    freq = collections.Counter(w for w in re.findall(r"[a-zàèéìòóùü'’]+", t.lower()))
+    start = t.find("ITALIANO-SARDO")
+    lines = t[start:].split("\n")
+    head = re.compile(r"^([A-Z][a-zàèéìòóù']+),\s")
+    ents, cur = [], ""
+    for l in lines:
+        l = l.strip()
+        if not l:
+            continue
+        if head.match(l):
+            if cur:
+                ents.append(cur)
+            cur = l
+        elif cur:
+            cur += " " + l
+    if cur:
+        ents.append(cur)
+    out = []
+    for e in ents:
+        e = re.sub(r"(\w)-\s+(\w)", r"\1\2", e)
+        ita = ita_clean(e.split(",")[0])
+        zones = {}
+        parts = ZONE_RE.split(e)
+        # parts = [prima, zona1, testo1, zona2, testo2, ...]
+        for k in range(1, len(parts) - 1, 2):
+            z = "Com" if "Com" in parts[k] else parts[k]
+            seg = re.split(r"[.;]", parts[k + 1])[0]
+            forms = []
+            for f in seg.split(","):
+                f = unicodedata.normalize("NFC", f.strip().lower())
+                if f.startswith("-") or not f:
+                    continue                      # suffissi abbreviati: non affidabili
+                if len(f.split()) > 2:
+                    break                         # è già una spiegazione, non una forma
+                forms.append(f)
+            if forms:
+                zones.setdefault(z, []).extend(forms[:2])
+        if zones:
+            out.append((ita, zones))
+    return out, freq
+
+
+# --------------------------------------------------------------- Porru
+def parse_porru():
+    t = fetch("dizionariusardui00porruoft.txt")
+    t = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", t)
+    t = re.sub(r"\s+", " ", t)
+    ent = re.compile(r"(?:(?<=[.;] )|^)([A-Z][a-zàèéìòóù']+)(?:\s*-[a-z]{1,3})?,\s*"
+                     r"(va|vn|vr|nm|nf|agg|avv|prep|cong|interj)\.\s*([^.;]{2,80})")
+    out = []
+    for m in ent.finditer(t):
+        head, pos, gloss = m.groups()
+        first = gloss.split(",")[0].strip()
+        first = re.sub(r"^\(.*?\)\s*", "", first)
+        out.append((head.lower(), pos, first))
+    return out
+
+
+PORRU_POS = {"va": "verbo", "vn": "verbo", "vr": "verbo", "nm": "sostantivo m.", "nf": "sostantivo f.",
+             "agg": "aggettivo", "avv": "avverbio", "prep": "preposizione", "cong": "congiunzione",
+             "interj": "interiezione"}
+
+
+# --------------------------------------------------------------- assemblaggio
+def build_dictionaries():
+    print("Leggo Apertium…")
+    ap = parse_apertium()
+    ita_lex = {norm(x["i"]) for x in ap}
+    print("  voci utili: %d · lemmi italiani noti: %d" % (len(ap), len(ita_lex)))
+    print("Leggo Spano (1851)…")
+    sp, freq = parse_spano()
+    print("  voci italiano-sardo: %d" % len(sp))
+    print("Leggo Porru (1866)…")
+    po = parse_porru()
+    porru_txt = fetch("dizionariusardui00porruoft.txt").lower()
+    pfreq = collections.Counter(re.findall(r"[a-zàèéìòóùü'’]+", porru_txt))
+    # Le glosse di Porru e di Spano sono in italiano: per attestare una grafia
+    # sarda si confrontano SOLO i lemmi sardi dei due vocabolari, mai il testo.
+    porru_heads = {norm(h) for h, _, _ in po}
+    spano_forms = {norm(f) for _, zones in sp for fs in zones.values() for f in fs}
+    print("  voci: %d" % len(po))
+
+    dicts = {v: {} for v in ("logudorese-nuorese", "campidanese", "sassarese", "gallurese")}
+
+    def add(variety, s, i, cat, src, primary=True, pending=False):
+        d = dicts[variety]
+        k = norm(s)
+        c = d.get(k)
+        if c is None:
+            if pending and src == "S" and k in dicts[variety]:
+                return
+            d[k] = {"s": s, "i": [i], "c": cat, "src": set(src), "primary": primary, "pending": pending}
+            return
+        # stessa parola sarda: conferma se il significato coincide
+        if any(norm(i) == norm(x) or norm(i)[:5] == norm(x)[:5] for x in c["i"]):
+            c["src"] |= set(src)
+            if not pending:
+                c["pending"] = False
+            elif len(c["src"]) >= 2:
+                c["pending"] = False          # due fonti indipendenti: non serve aspettare
+        elif src == "A" and len(c["i"]) < 3:
+            c["i"].append(i)
+        if not c["c"] and cat:
+            c["c"] = cat
+
+    # logudorese-nuorese: Apertium (prima le voci senza restrizioni di direzione)
+    for x in sorted(ap, key=lambda x: x["dir"] == "RL"):
+        add("logudorese-nuorese", x["s"], x["i"], x["c"], "A", primary=x["dir"] != "RL")
+
+    # campidanese: Porru
+    for head, pos, gloss in po:
+        g = ita_clean(gloss)
+        if norm(g) in ita_lex and plausible_sard(head) and head not in ABBR and len(head) >= 2:
+            # un lemma letto male dall'OCR quasi mai si ripete: se compare una
+            # volta sola nel testo di Porru resta «da verificare»
+            # la grafia è attestata se si ripete in Porru o compare anche nel testo di Spano
+            attested = pfreq[head] >= 2 and norm(head) != norm(g) or norm(head) in spano_forms
+            add("campidanese", head, g, PORRU_POS.get(pos, ""), "P", pending=not attested)
+
+    # Spano: conferma ovunque, aggiunge solo forme ripetute nel testo
+    zone_to = {"Log": ["logudorese-nuorese"], "Mer": ["campidanese"], "Set": ["sassarese"],
+               "Gal": ["gallurese"], "Com": ["logudorese-nuorese", "campidanese"]}
+    for ita, zones in sp:
+        if norm(ita) not in ita_lex:
+            continue
+        for z, forms in zones.items():
+            for f in forms:
+                if not plausible_sard(f) or len(f) < 3 or any(w in ABBR for w in f.split()):
+                    continue
+                for v in zone_to.get(z, []):
+                    k = norm(f)
+                    exists = k in dicts[v]
+                    if exists or all(freq[w] >= 2 for w in f.split()):
+                        # Spano da solo è una fonte OCR: la voce aspetta un revisore,
+                        # salvo per il campidanese se la stessa grafia compare anche in Porru
+                        cross = v == "campidanese" and norm(f) in porru_heads
+                        add(v, f, ita, "", "S", pending=not cross)
+
+    return dicts
+
+
+def finalize(d, theme_of):
+    cards = []
+    for c in d.values():
+        card = {"s": c["s"], "i": ", ".join(c["i"][:2])}
+        if c["c"]:
+            card["c"] = c["c"]
+        card["src"] = "".join(sorted(c["src"]))
+        t = theme_of.get(norm(c["s"]))
+        if t:
+            card["t"] = t
+        if norm(c["s"]) == norm(c["i"][0]):
+            card["same"] = 1
+        if c.get("pending"):
+            card["pending"] = 1
+        # ordine nel mazzo: parole del corso, poi attestate da due fonti, poi
+        # attestate in Spano (lessico tradizionale), poi le altre; a parità le
+        # più corte (approssimano quelle d'uso comune)
+        score = (0 if t else 1, -len(c["src"]), 0 if "S" in c["src"] or "P" in c["src"] else 1,
+                 1 if card.get("same") else 0, len(c["s"]))
+        cards.append((score, card))
+    cards.sort(key=lambda x: (x[0], norm(x[1]["s"])))
+    return [c for _, c in cards]
+
+
+def build_cursu(d, variety):
+    """Unità tematiche: selezione e ordine nostri (tools/libera_contenuti.py),
+    parole sarde cercate nel dizionario libero della varietà."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from libera_contenuti import TEMI
+    by_ita = collections.defaultdict(list)
+    for c in d.values():
+        if c.get("pending"):
+            continue                          # nel corso solo voci affidabili
+        for i in c["i"]:
+            by_ita[norm(i)].append(c)
+    lessons, theme_of = [], {}
+    for n, (titolo, sard, parole) in enumerate(TEMI, start=1):
+        words, seen = [], set()
+        for ita in parole:
+            cands = by_ita.get(norm(ita), [])
+            if not cands:
+                continue
+            best = sorted(cands, key=lambda c: (-len(c["src"]), not c.get("primary", True), len(c["s"])))[0]
+            k = norm(best["s"])
+            if k in seen or k == norm(ita) and len(cands) == 1 and len(best["src"]) < 2:
+                continue
+            seen.add(k)
+            words.append({"s": best["s"], "i": ita, "src": "".join(sorted(best["src"]))})
+            theme_of.setdefault(k, titolo)
+        if len(words) >= 5:
+            lessons.append({"n": n, "t": titolo, "ts": sard.get(variety, ""), "w": words, "x": []})
+    return lessons, theme_of
+
+
+def build_ambientes(d):
+    """Ogni dialogo (bozza) diventa un ambiente con le parole del dizionario
+    libero che compaiono nelle battute."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from libera_contenuti import DIALOGHI
+    by_s = {norm(c["s"]): c for c in d.values() if not c.get("pending")}
+    envs = []
+    for k, (ts, ti, icon, pairs) in enumerate(DIALOGHI, start=1):
+        lines = []
+        for j, (sa, it) in enumerate(pairs):
+            lines.append({"who": "A" if j % 2 == 0 else "B", "s": sa, "i": it})
+        words, seen = [], set()
+        for l in lines:
+            ita_line = norm(l["i"])
+            for w in re.findall(r"[a-zàèéìòóùü]+", l["s"].lower()):
+                c = by_s.get(norm(w))
+                if not c or norm(w) in seen or len(w) < 3:
+                    continue
+                # tra i significati del dizionario si tiene quello che compare
+                # davvero nella traduzione della battuta (casu: formaggio, non caso)
+                gloss = next((g for g in c["i"] if len(norm(g)) >= 3 and norm(g)[:max(3, len(norm(g)) - 2)] in ita_line), None)
+                if not gloss or norm(gloss) == norm(w):
+                    continue
+                seen.add(norm(w))
+                words.append({"s": c["s"], "i": gloss})
+        envs.append({"key": "d%d" % k, "name": ti, "sard": ts, "icon": icon,
+                     "dialogues": [{"title": ti, "lines": lines, "words": words[:8], "draft": 1}]})
+    return envs
+
+
+def write(name, register, variety, payload):
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, name)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("/* Generato da tools/build_libera.py — non modificare a mano.\n")
+        fh.write("   Fonti libere: Apertium srd-ita (GPL-3.0), G. Spano 1851 e V. R. Porru 1866 (pubblico dominio). */\n")
+        fh.write("%s(%s, %s);\n" % (register, json.dumps(variety), json.dumps(payload, ensure_ascii=False, separators=(",", ":"))))
+    return os.path.getsize(path)
+
+
+def build():
+    dicts = build_dictionaries()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from libera_contenuti import DICCI
+    envs = build_ambientes(dicts["logudorese-nuorese"])
+    kb = write("ambientes-logudorese-nuorese.js", "registerAmbientes", "logudorese-nuorese", envs)
+    print("\nAmbienti (bozze): %d dialoghi · %.0f KB" % (len(envs), kb / 1024))
+    for v in ("campidanese", "sassarese", "gallurese"):
+        write("ambientes-%s.js" % v, "registerAmbientes", v, [])
+    path = os.path.join(OUT, "dicci.js")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("/* Proverbi tradizionali dal Vocabolario di G. Spano (1851), pubblico dominio. Generato da tools/build_libera.py. */\n")
+        fh.write("registerDicci(%s);\n" % json.dumps({"logudorese-nuorese": [{"s": s, "i": i} for s, i in DICCI]}, ensure_ascii=False))
+    print("Proverbi: %d" % len(DICCI))
+    print()
+    for v, d in dicts.items():
+        lessons, theme_of = build_cursu(d, v)
+        cards = finalize(d, theme_of)
+        kb1 = write("boc-%s.js" % v, "registerBocabolariu", v, cards)
+        kb2 = write("cursu-%s.js" % v, "registerCursu", v, lessons)
+        two = sum(1 for c in cards if len(c["src"]) >= 2)
+        pend = sum(1 for c in cards if c.get("pending"))
+        bysrc = collections.Counter(c["src"] for c in cards)
+        print("%-20s %6d parole · %5d da due fonti · %5d da verificare · %2d unità, %3d parole nel corso · %4.0f KB"
+              % (v, len(cards), two, pend, len(lessons), sum(len(l["w"]) for l in lessons), (kb1 + kb2) / 1024))
+
+
+if __name__ == "__main__":
+    build()

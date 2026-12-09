@@ -1,0 +1,39 @@
+{
+  "name": "Limba Mea — Ricordiamo il Sardo",
+  "short_name": "Limba Mea",
+  "description": "Ricordiamo il sardo: lezioni, dialoghi, proverbi e un bocabolàriu di migliaia di parole, costruito da fonti libere (Apertium, Spano 1851, Porru 1866).",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F0E8",
+  "theme_color": "#C45C48",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "./index.html",
+  "categories": [
+    "education"
+  ]
+}
