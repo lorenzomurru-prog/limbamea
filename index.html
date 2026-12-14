@@ -4303,6 +4303,16 @@ function refillHearts() {
 /* ---- PWA: installazione + offline ---- */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  // Quando subentra una versione nuova: se l'app è appena stata aperta e non
+  // c'è una lezione in corso si ricarica subito, altrimenti si avvisa soltanto.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloading) return;          // prima installazione: niente da aggiornare
+    const inLesson = document.getElementById("lessonScreen")?.classList.contains("active");
+    if (performance.now() < 15000 && !inLesson) { reloading = true; location.reload(); }
+    else showToast("È pronta una nuova versione di Limba Mea: ricarica la pagina per vederla.");
+  });
 }
 let deferredPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
