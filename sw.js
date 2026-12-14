@@ -1,7 +1,9 @@
 /* Limba — service worker (funziona offline dopo il primo caricamento).
    NB: i font di Google (esterni) non si cachano: offline si usano i font di sistema. */
 const CACHE = "limba-libera-v1";
-const ASSETS = ["./", "./index.html", "./content.js", "./icon.svg", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const ASSETS = ["./", "./index.html", "./content.js", "./icon.svg", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./icons/avatar/muflone.webp", "./icons/avatar/ainu.webp", "./icons/avatar/cuaddu.webp", "./icons/avatar/mangone.webp",
+  "./icons/avatar/falcu.webp", "./icons/avatar/tostoine.webp", "./icons/avatar/nuraghe.webp", "./icons/avatar/launeddas.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
