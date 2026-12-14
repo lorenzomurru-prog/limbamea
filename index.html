@@ -117,6 +117,7 @@
   .auth-brand .lm-logo { height: 46px; width: calc(46px * 1710 / 310); }
   .lm-cuore { display: inline-block; width: 1.2em; height: calc(1.2em * 310 / 340); vertical-align: -0.2em; }
   .lm-cuore.big { width: 84px; height: calc(84px * 310 / 340); display: block; margin-bottom: 14px; }
+  .app-version { font-family: 'Montserrat', sans-serif; font-size: 0.7rem; color: var(--text-mute); letter-spacing: 0.06em; margin: -4px 0 8px; }
   .lm-cuore.pulse { animation: lmPulse 1.4s ease-in-out infinite; }
   @keyframes lmPulse { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.08); opacity: 1; } }
   .brand .word {
@@ -1514,6 +1515,7 @@
   </div>
   <div class="setting-block">
     <h3>Limba Mea.</h3>
+    <p class="app-version" id="appVersion"></p>
     <p id="aboutP">Per imparare e ricordare il sardo. Dizionario: Apertium sardo-italiano (GPL-3.0), Vocabolario sardo-italiano di Giovanni Spano (1851) e Dizionariu sardu-italianu di Vincenzo Porru (1866), di pubblico dominio. Unità tematiche, dialoghi e grafica sono scritti per Limba Mea.</p>
   </div>
 </div>
@@ -2762,7 +2764,18 @@ function showScreen(name) {
   window.scrollTo(0, 0);
 }
 
+/* versione installata = nome della cache del service worker (impronta dei file) */
+async function renderAppVersion() {
+  const el = document.getElementById("appVersion");
+  if (!el || !("caches" in window)) return;
+  try {
+    const keys = (await caches.keys()).filter(k => /^limba-/.test(k));
+    el.textContent = keys.length ? "Versione " + keys[keys.length - 1].replace(/^limba-(libera-)?/, "") : "";
+  } catch (e) {}
+}
+
 function renderSettings() {
+  renderAppVersion();
   const vs = document.getElementById("varietySelect");
   if (vs && account) vs.value = activeVariety();
   const rt = document.getElementById("reviewerToggle");

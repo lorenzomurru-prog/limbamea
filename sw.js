@@ -1,12 +1,16 @@
 /* Limba — service worker (funziona offline dopo il primo caricamento).
    NB: i font di Google (esterni) non si cachano: offline si usano i font di sistema. */
-const CACHE = "limba-libera-46f357ee71";
+const CACHE = "limba-libera-a08f2d29cd";
 const ASSETS = ["./", "./index.html", "./content.js", "./icon.svg", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/avatar/muflone.webp", "./icons/avatar/ainu.webp", "./icons/avatar/cuaddu.webp", "./icons/avatar/mangone.webp",
   "./icons/avatar/falcu.webp", "./icons/avatar/tostoine.webp", "./icons/avatar/nuraghe.webp", "./icons/avatar/launeddas.webp"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: "reload" scavalca la cache HTTP del browser (GitHub Pages la tiene
+  // 10 minuti): senza, una versione nuova potrebbe salvare i file vecchi.
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -24,7 +28,9 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     caches.match(req).then((cached) =>
       cached ||
-      fetch(req).then((res) => {
+      // al primo uso di un file (es. i dati) si chiede al server se è cambiato
+      fetch(req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" })).then((res) => {
+        if (!res.ok) return res;
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return res;
