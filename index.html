@@ -3557,10 +3557,12 @@ function buildReviewQueue() {
     }
   }));
   const pendAll = (BOC[v] || []).filter(c => c.pending);
-  const pend = shuffle(pendAll.filter(c => (c.src || "").includes("F")))
-    .concat(shuffle(pendAll.filter(c => !(c.src || "").includes("F"))))
-    .map(c => ({ type: "word", s: c.s, i: c.i, ctx: srcNames(c) + " · DA VERIFICARE (OCR)" }))
-    .concat(shuffle((BOC[v] || []).filter(c => c.fa)).map(c => ({ type: "meaning", s: c.s, i: c.fa, base: c.i, ctx: "Farina · altro significato" })));
+  // ordine: parole solo di Farina (lessico nuorese), poi i suoi significati
+  // alternativi, poi le voci di Spano lette da scansione
+  const asWord = c => ({ type: "word", s: c.s, i: c.i, ctx: srcNames(c) + " · DA VERIFICARE (OCR)" });
+  const pend = shuffle(pendAll.filter(c => (c.src || "").includes("F"))).map(asWord)
+    .concat(shuffle((BOC[v] || []).filter(c => c.fa)).map(c => ({ type: "meaning", s: c.s, i: c.fa, base: c.i, ctx: "Farina · altro significato" })))
+    .concat(shuffle(pendAll.filter(c => !(c.src || "").includes("F"))).map(asWord));
   if (LIBERA) {
     // i dialoghi sono bozze scritte per Limba Mea: vanno rivisti per primi
     const drafts = items.filter(it => it.type === "dialogue");
