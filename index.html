@@ -1326,7 +1326,7 @@
   <div class="hero">
     <div class="eyebrow" id="homeEyebrow">Sardo logudorese-nuorese · livello principiante</div>
     <h1>Impara il sardo, <em>una parola</em> al giorno.</h1>
-    <p id="homeHeroP">Lezioni brevi, dialoghi e un bocabolàriu di migliaia di parole, costruiti solo da fonti libere: il dizionario Apertium e i vocabolari di Giovanni Spano (1851) e Vincenzo Porru (1866).</p>
+    <p id="homeHeroP">Lezioni brevi, dialoghi e un bocabolàriu di migliaia di parole, costruiti da fonti libere, il dizionario Apertium e i vocabolari di Giovanni Spano (1851) e Vincenzo Porru (1866), e verificati con il vocabolario nuorese di Luigi Farina.</p>
   </div>
 
   <div class="word-of-day" id="wordOfDay"></div>
@@ -1516,7 +1516,7 @@
   <div class="setting-block">
     <h3>Limba Mea.</h3>
     <p class="app-version" id="appVersion"></p>
-    <p id="aboutP">Per imparare e ricordare il sardo. Dizionario: Apertium sardo-italiano (GPL-3.0), Vocabolario sardo-italiano di Giovanni Spano (1851) e Dizionariu sardu-italianu di Vincenzo Porru (1866), di pubblico dominio. Unità tematiche, dialoghi e grafica sono scritti per Limba Mea.</p>
+    <p id="aboutP">Per imparare e ricordare il sardo. Dizionario: Apertium sardo-italiano (GPL-3.0), Vocabolario sardo-italiano di Giovanni Spano (1851) e Dizionariu sardu-italianu di Vincenzo Porru (1866), di pubblico dominio. Riferimento di verifica: Bocabolariu sardu nugoresu-italianu di Luigi Farina, da cui prendiamo solo corrispondenze tra parole confermate da un madrelingua. Unità tematiche, dialoghi e grafica sono scritti per Limba Mea.</p>
   </div>
 </div>
 
@@ -1600,7 +1600,7 @@
   <div class="section-label" id="revLabel" style="display:none">Revisione madrelingua</div>
   <div class="comm-block" id="revBlock" style="display:none">
     <h4><span class="h-ico" data-ico="check"></span>Rivedi parole e frasi</h4>
-    <p id="revIntroP" style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px">Il dizionario viene da fonti libere, ma Spano e Porru sono letti da scansioni dell'Ottocento: le voci con una sola fonte e i dialoghi sono da verificare. Se parli sardo, dì se ogni voce è giusta. I giudizi restano su questo dispositivo: <strong>esportali</strong> e mandali a chi cura l'app. Le voci giuste ricevono il badge «verificata»; quelle sbagliate spariscono (o usano la tua correzione).</p>
+    <p id="revIntroP" style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px">Il dizionario viene da fonti libere, verificate con il vocabolario nuorese di Luigi Farina. Spano, Porru e Farina sono letti da scansioni: le voci con una sola fonte, i significati alternativi e i dialoghi sono da verificare. Se parli sardo, dì se ogni voce è giusta. I giudizi restano su questo dispositivo: <strong>esportali</strong> e mandali a chi cura l'app. Le voci giuste ricevono il badge «verificata»; quelle sbagliate spariscono (o usano la tua correzione).</p>
     <div class="rev-progress"><strong id="revDone">0</strong> voci revisionate · varietà <b id="revVar"></b> · in coda: <span id="revLeft">—</span></div>
     <div class="rev-item" id="revItem"></div>
     <div class="rev-actions">
@@ -1811,13 +1811,13 @@ const VARIETA_DISPONIBILI = ["logudorese-nuorese"];
 function varietaOk(v) { return !VARIETA_DISPONIBILI || VARIETA_DISPONIBILI.includes(v); }
 function varietaMultiple() { return !VARIETA_DISPONIBILI || VARIETA_DISPONIBILI.length > 1; }
 const DATA_DIR = LIBERA && !FONTE_FORZATA ? "data-libera/" : "data/";
-const SRC_NAMES = { A: "Apertium (GPL)", S: "Spano 1851", P: "Porru 1866" };
+const SRC_NAMES = { A: "Apertium (GPL)", S: "Spano 1851", P: "Porru 1866", F: "Farina" };
 /* testi della versione libera: JSON puro fra i marcatori, letto anche da tools/export_libera.py */
 const TESTI_LIBERA = /*TESTI_LIBERA*/{
-  "homeHeroP": "Lezioni brevi, dialoghi e un bocabolàriu di migliaia di parole, costruiti solo da fonti libere: il dizionario Apertium e i vocabolari di Giovanni Spano (1851) e Vincenzo Porru (1866).",
+  "homeHeroP": "Lezioni brevi, dialoghi e un bocabolàriu di migliaia di parole, costruiti da fonti libere, il dizionario Apertium e i vocabolari di Giovanni Spano (1851) e Vincenzo Porru (1866), e verificati con il vocabolario nuorese di Luigi Farina.",
   "ambHeroP": "Dialoghi scritti per Limba Mea in sardo standard. Per ora sono <strong>bozze</strong>: controllate con Apertium, entrano nella versione pubblica solo dopo l'ok di un madrelingua.",
-  "aboutP": "Per imparare e ricordare il sardo. Dizionario: Apertium sardo-italiano (GPL-3.0), Vocabolario sardo-italiano di Giovanni Spano (1851) e Dizionariu sardu-italianu di Vincenzo Porru (1866), di pubblico dominio. Unità tematiche, dialoghi e grafica sono scritti per Limba Mea.",
-  "revIntroP": "Il dizionario viene da fonti libere, ma Spano e Porru sono letti da scansioni dell'Ottocento: le voci con una sola fonte e i dialoghi sono da verificare. Se parli sardo, dì se ogni voce è giusta. I giudizi restano su questo dispositivo: <strong>esportali</strong> e mandali a chi cura l'app. Le voci giuste ricevono il badge «verificata»; quelle sbagliate spariscono (o usano la tua correzione).",
+  "aboutP": "Per imparare e ricordare il sardo. Dizionario: Apertium sardo-italiano (GPL-3.0), Vocabolario sardo-italiano di Giovanni Spano (1851) e Dizionariu sardu-italianu di Vincenzo Porru (1866), di pubblico dominio. Riferimento di verifica: Bocabolariu sardu nugoresu-italianu di Luigi Farina, da cui prendiamo solo corrispondenze tra parole confermate da un madrelingua. Unità tematiche, dialoghi e grafica sono scritti per Limba Mea.",
+  "revIntroP": "Il dizionario viene da fonti libere, verificate con il vocabolario nuorese di Luigi Farina. Spano, Porru e Farina sono letti da scansioni: le voci con una sola fonte, i significati alternativi e i dialoghi sono da verificare. Se parli sardo, dì se ogni voce è giusta. I giudizi restano su questo dispositivo: <strong>esportali</strong> e mandali a chi cura l'app. Le voci giuste ricevono il badge «verificata»; quelle sbagliate spariscono (o usano la tua correzione).",
   "gramIntroP": "Le basi del sardo logudorese-nuorese: articoli, plurali, i verbi èssere e àere, le vocali.",
   "gramSrcP": "Regole generali della lingua; esempi scritti per Limba Mea.",
   "authMission": "<em>Limba mea</em>, «la mia lingua». Limba Mea nasce per <strong>tenere viva la lingua sarda</strong>. Ogni anno il sardo perde parlanti: qui lo impari con lezioni brevi, parole, proverbi e giochi, partendo dal logudorese-nuorese. Le altre varietà arriveranno con l'aiuto di chi le parla. Un patrimonio di secoli: impararlo è un piccolo gesto per non lasciarlo scomparire."
@@ -3179,9 +3179,17 @@ function cardHtml(c) {
         </button>
       </div>
       <div class="dc-word">${escapeHtml(c.s)}</div>
-      <div class="dc-ita">${escapeHtml((reviewOf("word", c.s) || {}).fix || c.i)} ${verifiedBadge("word", c.s, true)}</div>
+      <div class="dc-ita">${escapeHtml(cardMeaning(c))} ${verifiedBadge("word", c.s, true)}</div>
       ${vars}${etym}${ex}${foreign}${srcLine}
     </div>`;
+}
+
+/* significato mostrato: correzione del revisore se c'è, più il significato
+   alternativo di Farina quando un madrelingua lo ha approvato */
+function cardMeaning(c) {
+  let m = (reviewOf("word", c.s) || {}).fix || c.i;
+  if (c.fa && isVerified("meaning", c.s)) m += ", " + c.fa;
+  return m;
 }
 
 function srcNames(c) {
@@ -3190,7 +3198,7 @@ function srcNames(c) {
 }
 function srcLineHtml(c) {
   const n = (c.src || "").length;
-  if (n >= 2) return `<div class="dc-src two"><span class="rev-badge">✓✓ due fonti</span> ${escapeHtml(srcNames(c))}</div>`;
+  if (n >= 2) return `<div class="dc-src two"><span class="rev-badge">✓✓ ${n === 2 ? "due" : n === 3 ? "tre" : n} fonti</span> ${escapeHtml(srcNames(c))}</div>`;
   if (c.pending) return `<div class="dc-src"><span class="rev-badge warn">da verificare</span> ${escapeHtml(srcNames(c))} · letto da scansione</div>`;
   return `<div class="dc-src">Fonte: ${escapeHtml(srcNames(c))}</div>`;
 }
@@ -3548,7 +3556,11 @@ function buildReviewQueue() {
       items.push({ type: "dialogue", s: d.lines[k].s, i: d.lines[k].i, s2: d.lines[k + 1].s, i2: d.lines[k + 1].i, ctx: "Ambienti · " + e.name });
     }
   }));
-  const pend = shuffle((BOC[v] || []).filter(c => c.pending).map(c => ({ type: "word", s: c.s, i: c.i, ctx: srcNames(c) + " · DA VERIFICARE (OCR)" })));
+  const pendAll = (BOC[v] || []).filter(c => c.pending);
+  const pend = shuffle(pendAll.filter(c => (c.src || "").includes("F")))
+    .concat(shuffle(pendAll.filter(c => !(c.src || "").includes("F"))))
+    .map(c => ({ type: "word", s: c.s, i: c.i, ctx: srcNames(c) + " · DA VERIFICARE (OCR)" }))
+    .concat(shuffle((BOC[v] || []).filter(c => c.fa)).map(c => ({ type: "meaning", s: c.s, i: c.fa, base: c.i, ctx: "Farina · altro significato" })));
   if (LIBERA) {
     // i dialoghi sono bozze scritte per Limba Mea: vanno rivisti per primi
     const drafts = items.filter(it => it.type === "dialogue");
@@ -3581,6 +3593,10 @@ function renderRevisione() {
     box.innerHTML = `<div class="rv-type">Parola · ${escapeHtml(it.ctx)}</div>
       <div class="rv-s">${escapeHtml(it.s)}</div><div class="rv-i">${escapeHtml(it.i)}</div>
       <div class="rv-ctx">È la traduzione giusta? La parola esiste in ${escapeHtml(varietyLabel())}?</div>`;
+  } else if (it.type === "meaning") {
+    box.innerHTML = `<div class="rv-type">Significato · ${escapeHtml(it.ctx)}</div>
+      <div class="rv-s">${escapeHtml(it.s)}</div><div class="rv-i">${escapeHtml(it.i)}</div>
+      <div class="rv-ctx">Il dizionario dà già «${escapeHtml(it.base)}». Anche «${escapeHtml(it.i)}» è un significato giusto di questa parola?</div>`;
   } else if (it.type === "sentence") {
     box.innerHTML = `<div class="rv-type">Frase · ${escapeHtml(it.ctx)}</div>
       <div class="rv-s sent">${escapeHtml(it.s)}</div><div class="rv-i sent">${escapeHtml(it.i)}</div>

@@ -22,6 +22,15 @@ per questo:
     ad Apertium.
 Una parola attestata da due fonti indipendenti riceve il badge «due fonti».
 
+Luigi Farina, «Bocabolariu sardu nugoresu-italianu» (ed. 2002), NON è di
+pubblico dominio: lo si usa solo come RIFERIMENTO DI VERIFICA, prendendo
+dall'OCR locale (_raw_text.txt, fuori da git) soltanto coppie nette di parole
+singole, cioè fatti, mai definizioni, esempi o note:
+  * se concorda con una voce già presente → la conferma (sigla «F»);
+  * se la parola manca alle fonti libere → voce «da verificare»: entra solo
+    dopo la conferma di un madrelingua;
+  * se dà un significato diverso → il significato alternativo va ai revisori.
+
 Lo script usa soltanto le fonti elencate qui sopra.
 
 Uso:
@@ -196,6 +205,39 @@ def parse_porru():
     return out
 
 
+# --------------------------------------------------------------- Farina (verifica)
+FARINA_RAW = os.path.join(ROOT, "_raw_text.txt")
+FARINA_STOP = set("""del della delle dei degli con come per che una uno due tre senza sopra sotto
+anche molto poco detto dal dalla nel nella sul sulla alla allo agli alle verbo antico
+nostro vostro loro suo sua mio mia tuo tua forma voce dim plur sing pure ecc cfr vedi
+sardo italiano latino spagnolo nome cognome paese modo cosa cose parte parti""".split())
+SARD_END = re.compile(r"(u|os|as|es|is|are|ere|ire|iu|ddu|dda|zu|za|tzu|tza|ju|ja|chere|ghere|nzu|nza)$")
+
+
+def parse_farina(ita_lemmas):
+    """Coppie nette «sardo italiano» o «italiano sardo» rimaste intere nell'OCR.
+    Senza _raw_text.txt (per esempio nel repository pubblico) restituisce []."""
+    if not os.path.exists(FARINA_RAW):
+        return []
+    txt = unicodedata.normalize("NFC", open(FARINA_RAW, encoding="utf-8").read())
+
+    def sardish(w):
+        return bool(re.match(r"^[a-zàèéìòóù]{3,18}$", w)) and SARD_END.search(w) is not None
+
+    pairs = {}
+    for line in txt.split("\n"):
+        for seg in re.split(r"[.;()]", line):
+            toks = seg.strip().split()
+            if len(toks) != 2:
+                continue
+            a, b = (norm(x).strip("’',") for x in toks)
+            if sardish(a) and a not in ita_lemmas and b in ita_lemmas and not sardish(b):
+                pairs.setdefault(a, (toks[0].strip("’',").lower(), b))
+            elif a in ita_lemmas and not sardish(a) and sardish(b) and b not in ita_lemmas:
+                pairs.setdefault(b, (toks[1].strip("’',").lower(), a))
+    return list(pairs.values())
+
+
 PORRU_POS = {"va": "verbo", "vn": "verbo", "vr": "verbo", "nm": "sostantivo m.", "nf": "sostantivo f.",
              "agg": "aggettivo", "avv": "avverbio", "prep": "preposizione", "cong": "congiunzione",
              "interj": "interiezione"}
@@ -276,6 +318,34 @@ def build_dictionaries():
                         cross = v == "campidanese" and norm(f) in porru_heads
                         add(v, f, ita, "", "S", pending=not cross)
 
+    # Farina: solo verifica (vedi docstring), solo logudorese-nuorese.
+    # La parte italiana deve essere un nome, aggettivo o verbo secondo Apertium:
+    # gli avverbi e le preposizioni («oltre», «meglio», «fino») sono quasi sempre
+    # la parola successiva della frase, non la traduzione.
+    content = {norm(x["i"]).split()[0].strip(",") for x in ap
+               if x["c"].startswith(("sostantivo", "aggettivo", "verbo"))}
+    lemmas = {w for w in content if len(w) >= 4 and w not in FARINA_STOP}
+    far = parse_farina(lemmas)
+    d = dicts["logudorese-nuorese"]
+    conf = new = alt = 0
+    for s, i in far:
+        if not plausible_sard(s) or len(s) > 14:     # parole incollate dall'OCR
+            continue
+        c = d.get(norm(s))
+        if c is None:
+            add("logudorese-nuorese", s, i, "", "F", pending=True)
+            new += 1
+        elif any(norm(i) == norm(x) or norm(i)[:5] == norm(x)[:5] for x in c["i"]):
+            c["src"].add("F")
+            if len(c["src"]) >= 2:
+                c["pending"] = False
+            conf += 1
+        else:
+            c.setdefault("fa", i)             # significato alternativo: lo decide un revisore
+            alt += 1
+    print("Farina (verifica): %d coppie · %d confermano · %d nuove da verificare · %d significati alternativi"
+          % (len(far), conf, new, alt))
+
     return dicts
 
 
@@ -293,6 +363,8 @@ def finalize(d, theme_of):
             card["same"] = 1
         if c.get("pending"):
             card["pending"] = 1
+        if c.get("fa"):
+            card["fa"] = c["fa"]
         # ordine nel mazzo: parole del corso, poi attestate da due fonti, poi
         # attestate in Spano (lessico tradizionale), poi le altre; a parità le
         # più corte (approssimano quelle d'uso comune)
