@@ -409,7 +409,8 @@ def build_ambientes(d):
     """Ogni dialogo (bozza) diventa un ambiente con le parole del dizionario
     libero che compaiono nelle battute."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from libera_contenuti import DIALOGHI
+    from libera_contenuti import DIALOGHI, DIALOGO_UNITA, TEMI
+    unit_n = {titolo: n for n, (titolo, _, _) in enumerate(TEMI, start=1)}
     by_s = {norm(c["s"]): c for c in d.values() if not c.get("pending")}
     envs = []
     for k, (ts, ti, icon, pairs) in enumerate(DIALOGHI, start=1):
@@ -430,7 +431,7 @@ def build_ambientes(d):
                     continue
                 seen.add(norm(w))
                 words.append({"s": c["s"], "i": gloss})
-        envs.append({"key": "d%d" % k, "name": ti, "sard": ts, "icon": icon,
+        envs.append({"key": "d%d" % k, "n": unit_n.get(DIALOGO_UNITA.get(ti, ""), 1), "name": ti, "sard": ts, "icon": icon,
                      "dialogues": [{"title": ti, "lines": lines, "words": words[:8], "draft": 1}]})
     return envs
 

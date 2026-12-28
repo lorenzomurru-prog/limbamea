@@ -351,6 +351,88 @@
     border: 1px solid var(--warn); border-radius: 999px; padding: 2px 8px; vertical-align: middle;
   }
 
+  /* ---- barra in alto: statistiche, Aiuta, Profilo ---- */
+  .top-right { display: flex; align-items: center; gap: 14px; }
+  .topbar .stats { gap: 13px; }
+  .topbar .stat { flex-direction: row; align-items: center; gap: 5px; cursor: default; }
+  .s-ico { width: 16px; height: 16px; color: var(--accent); display: inline-flex; }
+  .s-ico .ico { width: 16px; height: 16px; stroke-width: 1.9; }
+  .top-btn {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-dim);
+    display: flex; align-items: center; justify-content: center; transition: border-color .15s, color .15s;
+  }
+  .top-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .top-btn.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+  .top-btn .ico { width: 19px; height: 19px; }
+  .avatar-btn { padding: 0; overflow: hidden; }
+  .avatar-btn img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .brand .lm-mark-m { display: none; width: 34px; height: calc(34px * 310 / 340); }
+  @media (max-width: 560px) {
+    .brand .lm-logo { display: none; }
+    .brand .lm-mark-m { display: block; }
+    .topbar-inner { padding: 12px 16px; }
+    .top-right { gap: 8px; }
+    .topbar .stats { gap: 9px; font-size: 0.78rem; }
+    .top-btn { width: 34px; height: 34px; }
+  }
+
+  /* ---- Traduci ---- */
+  .traduci-screen { display: none; }
+  .traduci-screen.active { display: block; }
+  .tra-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+  .tra-dir { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 12px; }
+  .tra-lang { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text); min-width: 96px; text-align: center; }
+  .tra-swap { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--bg); color: var(--accent); display: flex; align-items: center; justify-content: center; transition: transform .25s; }
+  .tra-swap:hover { transform: rotate(180deg); }
+  .tra-swap .ico { width: 18px; height: 18px; }
+  #traInput {
+    width: 100%; box-sizing: border-box; resize: vertical; min-height: 92px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2);
+    padding: 12px 14px; font: inherit; font-size: 1.05rem; color: var(--text); line-height: 1.5;
+  }
+  #traInput:focus { outline: none; border-color: var(--accent); }
+  .tra-tools { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .tra-count { font-size: 0.75rem; color: var(--text-mute); }
+  .tra-out { margin-top: 14px; background: var(--accent-tint); border-radius: var(--radius); padding: 16px 18px; border-left: 4px solid var(--accent); }
+  .tra-out-label { font-family: 'Montserrat', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-mute); }
+  .tra-out-text { font-family: 'Playfair Display', serif; font-size: 1.35rem; line-height: 1.45; margin: 6px 0 10px; color: var(--text); min-height: 1.4em; overflow-wrap: anywhere; }
+  .tra-out-text.loading { color: var(--text-mute); font-style: italic; font-size: 1rem; }
+  .tra-unk { text-decoration: underline dotted var(--warn); text-underline-offset: 4px; cursor: help; }
+  .tra-out-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .tra-out-actions button { font-size: 0.78rem; font-weight: 700; color: var(--brand); }
+  .tra-note { font-size: 0.78rem; color: var(--text-dim); margin-top: 8px; }
+  .tra-note:empty { display: none; }
+  .tra-dict { display: flex; flex-direction: column; gap: 8px; }
+  .tra-row {
+    display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; color: var(--text);
+  }
+  .tra-row .ts { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+  .tra-row .ti { color: var(--text-dim); font-size: 0.88rem; flex: 1; }
+  .tra-row .tw { font-size: 0.68rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: .08em; }
+  .tra-privacy { font-size: 0.74rem; color: var(--text-mute); margin-top: 26px; line-height: 1.5; }
+  .tra-privacy a { color: inherit; }
+
+  /* ---- dialoghi dentro le unità del Percorso ---- */
+  .lesson-cell.dlg { border-style: dashed; color: var(--brand); }
+  .lesson-cell.dlg .ico { width: 19px; height: 19px; }
+  .lesson-cell.dlg.completed { background: var(--brand); border-color: var(--brand); border-style: solid; color: #fff; }
+  .map-node .dlg-dot { fill: var(--brand); stroke: var(--surface); stroke-width: 0.8; }
+
+  /* ---- installazione ---- */
+  .install-card { border-left: 4px solid var(--brand); background: linear-gradient(135deg, rgba(46,90,123,0.08), transparent); }
+  .install-card .entry-emoji { color: var(--brand); background: rgba(46,90,123,0.12); }
+  .modal { position: fixed; inset: 0; z-index: 400; background: rgba(15,15,25,0.55); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 20px; padding: 24px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); animation: lmRise .3s ease-out both; }
+  @media (min-width: 600px) { .modal { align-items: center; } }
+  .modal-card h3 { font-family: 'Montserrat', sans-serif; margin-bottom: 14px; }
+  .install-steps { padding-left: 22px; margin: 0 0 12px; display: flex; flex-direction: column; gap: 10px; color: var(--text); line-height: 1.45; }
+  .install-steps .ico { width: 18px; height: 18px; display: inline-block; vertical-align: -3px; color: var(--brand); }
+  .install-note { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 16px; }
+  .install-note:empty { display: none; }
+
   /* ============================================================
      REVISIONE MADRELINGUA
      ============================================================ */
@@ -1336,21 +1418,17 @@
   <div class="topbar-inner">
     <div class="brand" onclick="showScreen('home')">
       <svg class="lm-logo" role="img" aria-label="Limba Mea"><use href="#lm-logo"/></svg>
+      <svg class="lm-mark-m" role="img" aria-label="Limba Mea"><use href="#lm-cuore"/></svg>
       <span class="fonte-pill" id="fontePill" hidden></span>
     </div>
-    <div class="stats">
-      <div class="stat">
-        <span class="label">streak</span>
-        <span class="val mono" id="streakVal">0</span>
+    <div class="top-right">
+      <div class="stats">
+        <div class="stat" title="Giorni di fila"><span class="s-ico" data-ico="flame"></span><span class="val mono" id="streakVal">0</span></div>
+        <div class="stat" title="Punti esperienza"><span class="s-ico" data-ico="star"></span><span class="val mono" id="xpVal">0</span></div>
+        <div class="stat" title="Vite"><span class="s-ico" data-ico="heart"></span><span class="val mono" id="heartsVal">5</span></div>
       </div>
-      <div class="stat">
-        <span class="label">xp</span>
-        <span class="val mono" id="xpVal">0</span>
-      </div>
-      <div class="stat">
-        <span class="label">vite</span>
-        <span class="val mono" id="heartsVal">5</span>
-      </div>
+      <button class="top-btn" id="nav-aiuta" onclick="showScreen('aiuta')" aria-label="Aiuta Limba Mea" title="Aiuta"><span data-ico="gift"></span></button>
+      <button class="top-btn avatar-btn" id="nav-settings" onclick="showScreen('settings')" aria-label="Profilo" title="Profilo"><span id="topAvatar" data-ico="body"></span></button>
     </div>
   </div>
 </div>
@@ -1364,6 +1442,15 @@
 
   <div class="word-of-day" id="wordOfDay"></div>
   <p class="variety-note" id="varietyNote" style="display:none"></p>
+
+  <button class="entry-card install-card" id="installCard" onclick="installaApp()" style="display:none;margin-top:16px">
+    <div class="entry-emoji" data-ico="download"></div>
+    <div class="entry-body">
+      <h3>Scarica l'app sul telefono</h3>
+      <p>Si apre dalla schermata Home come un'app vera e funziona anche senza internet.</p>
+    </div>
+    <div class="entry-arrow">→</div>
+  </button>
 
   <button class="entry-card" id="deckLessonCard" onclick="startDeckLesson()" style="display:none;margin-top:16px">
     <div class="entry-emoji" data-ico="cards"></div>
@@ -1388,6 +1475,14 @@
     <div class="map-cap" id="mapCap"></div>
   </div>
   <div id="unitsContainer" class="units"></div>
+  <button class="entry-card" id="allDialogsCard" onclick="showScreen('ambienti')" style="display:none;margin-top:16px">
+    <div class="entry-emoji" data-ico="chat"></div>
+    <div class="entry-body">
+      <h3>Tutti i dialoghi · <span class="ad-count">0</span></h3>
+      <p>Ogni unità ha il suo dialogo; qui li trovi tutti insieme.</p>
+    </div>
+    <div class="entry-arrow">→</div>
+  </button>
 
   <div class="section-label">Grammatica</div>
   <button class="entry-card" onclick="showScreen('grammatica')">
@@ -1405,8 +1500,9 @@
 
 <div class="container ambienti-screen" id="ambientiScreen">
   <div class="hero">
-    <div class="eyebrow">Impara in situazione</div>
-    <h1>Ambienti.</h1>
+    <button class="back-btn" onclick="showScreen('home')">← Torna al percorso</button>
+    <div class="eyebrow" style="margin-top:18px">Impara in situazione</div>
+    <h1>Dialoghi.</h1>
     <p id="ambHeroP">Dialoghi scritti per Limba Mea in sardo standard. Per ora sono <strong>bozze</strong>: controllate con Apertium, entrano nella versione pubblica solo dopo l'ok di un madrelingua.</p>
   </div>
   <div class="section-label">Situazioni</div>
@@ -1468,6 +1564,39 @@
   <div id="iscFavView" style="display:none">
     <div class="fav-list" id="favList"></div>
   </div>
+</div>
+
+<div class="container traduci-screen" id="traduciScreen">
+  <div class="hero">
+    <div class="eyebrow">Tradutore</div>
+    <h1>Traduci.</h1>
+    <p>Scrivi una parola o una frase: ti mostro la traduzione e, qui sotto, le parole che trovi nel bocabolàriu.</p>
+  </div>
+  <div class="tra-box">
+    <div class="tra-dir">
+      <span class="tra-lang" id="traFrom">Italiano</span>
+      <button class="tra-swap" onclick="swapTra()" aria-label="Inverti le lingue" title="Inverti"><span data-ico="swap"></span></button>
+      <span class="tra-lang" id="traTo">Sardu</span>
+    </div>
+    <textarea id="traInput" maxlength="500" rows="3" placeholder="Scrivi qui…" oninput="traInputChanged()" autocapitalize="sentences"></textarea>
+    <div class="tra-tools">
+      <span class="tra-count" id="traCount">0 / 500</span>
+      <button class="btn" onclick="traduci()">Traduci</button>
+    </div>
+  </div>
+  <div class="tra-out" id="traOut" hidden>
+    <div class="tra-out-label" id="traOutLabel">Sardu</div>
+    <div class="tra-out-text" id="traOutText"></div>
+    <div class="tra-out-actions">
+      <button onclick="traSpeak()">▶ Ascolta</button>
+      <button onclick="traCopy()">Copia</button>
+      <button onclick="traUseOutput()">⇄ Traduci al contrario</button>
+    </div>
+    <div class="tra-note" id="traNote"></div>
+  </div>
+  <div class="section-label" id="traDictLabel" hidden>Nel bocabolàriu</div>
+  <div class="tra-dict" id="traDict"></div>
+  <p class="tra-privacy">Le frasi le traduce il servizio libero di <a href="https://apertium.org" target="_blank" rel="noopener">Apertium</a>, in sardo standard (Limba Sarda Comuna): il testo che scrivi viene inviato ai loro server. È una traduzione automatica e può sbagliare; per le singole parole fidati del bocabolàriu.</p>
 </div>
 
 <div class="container giochi-screen" id="giochiScreen">
@@ -1727,25 +1856,17 @@
       <svg viewBox="0 0 24 24"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
       <span>Percorso</span>
     </button>
-    <button class="nav-btn" id="nav-ambienti" onclick="showScreen('ambienti')">
-      <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/></svg>
-      <span>Ambienti</span>
-    </button>
     <button class="nav-btn" id="nav-iscoberi" onclick="showScreen('iscoberi')">
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="16" rx="2.5"/><path d="M18.5 7.5l2 .6a2 2 0 0 1 1.4 2.5l-2.6 8.6"/><path d="M7 10h5M7 13.5h4"/></svg>
       <span>Iscoberi</span>
     </button>
+    <button class="nav-btn" id="nav-traduci" onclick="showScreen('traduci')">
+      <svg viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c.6 3 2.8 5.6 5.6 6.8M10 5c-.7 3.4-3 6-6 7.4"/><path d="M12.5 21l4-9.5 4 9.5M14 17.5h5"/></svg>
+      <span>Traduci</span>
+    </button>
     <button class="nav-btn" id="nav-giochi" onclick="showScreen('giochi')">
       <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 12h3M8.5 10.5v3"/><circle cx="16" cy="11" r="0.6" fill="currentColor"/><circle cx="17.5" cy="13" r="0.6" fill="currentColor"/></svg>
       <span>Giochi</span>
-    </button>
-    <button class="nav-btn" id="nav-aiuta" onclick="showScreen('aiuta')">
-      <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-      <span>Aiuta</span>
-    </button>
-    <button class="nav-btn" id="nav-settings" onclick="showScreen('settings')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
-      <span>Profilo</span>
     </button>
   </div>
 </div>
@@ -1817,6 +1938,15 @@
       <span id="authToggleText">Non hai un profilo?</span>
       <button id="authToggleBtn" onclick="toggleAuthMode()">Registrati</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="installModal" hidden onclick="if (event.target === this) closeInstallModal()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <h3 id="installTitle">Installa Limba Mea</h3>
+    <ol class="install-steps" id="installSteps"></ol>
+    <p class="install-note" id="installNote"></p>
+    <button class="btn full" onclick="closeInstallModal()">Ho capito</button>
   </div>
 </div>
 
@@ -1934,7 +2064,7 @@ function smoothPath(p) {
   return d;
 }
 
-function renderCursuMap(cursu) {
+function renderCursuMap(cursu, dmap) {
   const wrap = document.getElementById("mapWrap"), svg = document.getElementById("cursuMap");
   if (!wrap || !svg || !cursu || !cursu.length) { if (wrap) wrap.style.display = "none"; return; }
   wrap.style.display = "flex";
@@ -1961,6 +2091,7 @@ function renderCursuMap(cursu) {
         ${i === nextIdx ? '<circle class="halo" r="7"/>' : ""}
         <circle r="6.4"/>
         <text y="2">${st.done ? "✓" : i + 1}</text>
+        ${dmap && dmap[cursu[i].n] ? '<circle class="dlg-dot" cx="5" cy="-5" r="2.1"/>' : ""}
         <title>${escapeHtml(cursu[i].t)}</title></g>`;
     }).join("")}`;
   svg.querySelectorAll(".map-node").forEach(g => {
@@ -2054,6 +2185,14 @@ const ICONS = {
   check: '<path d="M20 6L9 17l-5-5"/>',
   x: '<path d="M18 6L6 18M6 6l12 12"/>',
   star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
+  flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.2 3.6-8.3.4 2 1.6 3.1 2.6 3.4C11.9 6.8 13 4.4 15 3c-.2 3.2 3.5 5.6 3.5 10.6 0 4-2.8 7.4-6.5 7.4z"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',
+  gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13"/><path d="M12 8c-2-3.5-6-3.5-6-1s4 1 6 1zM12 8c2-3.5 6-3.5 6-1s-4 1-6 1z"/>',
+  swap: '<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/>',
+  download: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10 18.5h4"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
+  plus: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  dots: '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
 };
 function ico(name, cls) { return `<svg class="ico${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.chat}</svg>`; }
 document.querySelectorAll("[data-ico]").forEach(el => { el.innerHTML = ico(el.dataset.ico); });
@@ -2112,6 +2251,23 @@ function registerAmbientes(variety, envs) {
   AMBIENTES[variety] = envs;
   delete ambPending[variety];
   if (account && variety === activeVariety() && currentScreen === "ambienti") renderAmbienti();
+  if (account && variety === activeVariety() && currentScreen === "home") renderHome();
+}
+
+/* ogni dialogo appartiene a un'unità del Percorso: nella versione NUR è la
+   lezione con lo stesso numero (chiave "n12"), nella libera il campo n;
+   se l'unità non c'è si sceglie la più vicina */
+function dialoghiPerUnita(cursu) {
+  const envs = activeAmbientes() || [];
+  const ns = cursu.map(l => l.n);
+  const map = {};
+  if (!ns.length) return map;
+  envs.forEach((env, ei) => {
+    let n = env.n != null ? env.n : parseInt(String(env.key).replace(/\D/g, ""), 10);
+    if (!ns.includes(n)) n = ns.reduce((best, x) => Math.abs(x - n) < Math.abs(best - n) ? x : best, ns[0]);
+    env.dialogues.forEach((d, di) => (map[n] = map[n] || []).push({ ei, di, d, env }));
+  });
+  return map;
 }
 function loadAmbientes(variety) {
   if (AMBIENTES[variety] !== undefined || ambPending[variety]) return;
@@ -2168,7 +2324,7 @@ function renderAmbienti() {
   });
 }
 
-function startDialogue(envIdx, dialogueIdx) {
+function startDialogue(envIdx, dialogueIdx, origin) {
   if (state.hearts <= 0) { showToast("Hai finito le vite — riprova più tardi."); return; }
   const envs = activeAmbientes();
   const env = envs && envs[envIdx];
@@ -2180,7 +2336,7 @@ function startDialogue(envIdx, dialogueIdx) {
   exercises.unshift({ type: "dialogue-intro", dialogue: dlg, env });
   exercises.push(makeReplyExercise(dlg));
   currentLesson = {
-    mode: "dialogue", origin: "ambienti", unit: { name: dlg.title },
+    mode: "dialogue", origin: origin || "ambienti", unit: { name: dlg.title },
     wordPool: dlg.words, sentences: [],
     completeId: envKey(env, dialogueIdx),
     exercises, current: 0, correct: 0, startHearts: state.hearts,
@@ -2577,6 +2733,8 @@ function updateStats() {
   document.getElementById("settXp").textContent = state.xp;
   document.getElementById("settStreak").textContent = state.streak;
   document.getElementById("settLessons").textContent = Object.values(state.completed).filter(Boolean).length;
+  const ta = document.getElementById("topAvatar");
+  if (ta && account) ta.innerHTML = AVATARS[account.avatar] ? avatarHtml(account.avatar) : ico("body");
   const nameEl = document.getElementById("profileName");
   if (nameEl && account) {
     const label = account.isAdmin ? "admin (vite infinite)" : account.username + (account.paese ? " · " + account.paese : "");
@@ -2783,17 +2941,19 @@ function showScreen(name) {
   document.getElementById("homeScreen").style.display = name === "home" ? "block" : "none";
   document.getElementById("ambientiScreen").classList.toggle("active", name === "ambienti");
   document.getElementById("iscoberiScreen").classList.toggle("active", name === "iscoberi");
+  document.getElementById("traduciScreen").classList.toggle("active", name === "traduci");
   document.getElementById("giochiScreen").classList.toggle("active", name === "giochi");
   document.getElementById("aiutaScreen").classList.toggle("active", name === "aiuta");
   document.getElementById("grammaticaScreen").classList.toggle("active", name === "grammatica");
   document.getElementById("settingsScreen").classList.toggle("active", name === "settings");
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".nav-btn, .top-btn").forEach(b => b.classList.remove("active"));
   const navBtn = document.getElementById("nav-" + name);
   if (navBtn) navBtn.classList.add("active");
   if (name === "home" && account) renderHome();   // ripasso e «paràulas tuas» cambiano altrove
   if (name === "ambienti") renderAmbienti();
   if (name === "iscoberi") { favView = false; iscClearSearch(); }
   if (name === "giochi") renderGames();
+  if (name === "traduci") renderTraduci();
   if (name === "aiuta") renderAiuta();
   if (name === "settings") renderSettings();
   window.scrollTo(0, 0);
@@ -2962,7 +3122,13 @@ function renderHome() {
     return;
   }
   let prevKey = null, nextMarked = false;
+  if (AMBIENTES[activeVariety()] === undefined) loadAmbientes(activeVariety());
+  const dmap = dialoghiPerUnita(cursu);
+  let nDialoghi = 0;
   cursu.forEach((lesson, unitIdx) => {
+    const dl = dmap[lesson.n] || [];
+    nDialoghi += dl.length;
+    let unitLocked = false;
     const chunks = lessonChunks(lesson);
     const completed = Array.from({length: chunks}).filter((_, k) => state.completed[lessonKey(lesson.n, k)]).length;
     const unitEl = document.createElement("div");
@@ -2971,7 +3137,7 @@ function renderHome() {
     unitEl.innerHTML = `
       <div class="unit-head">
         <div>
-          <div class="unit-num">UNIT ${String(unitIdx + 1).padStart(2, "0")} · ${lesson.w.length} paràulas${lesson.x.length ? " · " + lesson.x.length + " frases" : ""}</div>
+          <div class="unit-num">UNIT ${String(unitIdx + 1).padStart(2, "0")} · ${lesson.w.length} paràulas${dl.length ? " · " + dl.length + (dl.length > 1 ? " dialoghi" : " dialogo") : ""}</div>
           <h3>${escapeHtml(lesson.t)}</h3>
           <div class="unit-sard">${escapeHtml(lesson.ts)}</div>
         </div>
@@ -2992,11 +3158,27 @@ function renderHome() {
       btn.innerHTML = isCompleted ? ico("check") : String(k + 1).padStart(2, "0");
       btn.onclick = () => startLesson(lesson.n, k);
       lessonsEl.appendChild(btn);
+      if (k === 0) unitLocked = !!isLocked;
       prevKey = key;
     }
+    // i dialoghi dell'unità, dopo le lezioni di parole
+    dl.forEach(({ ei, di, d, env }) => {
+      const done = !!state.completed[envKey(env, di)];
+      const b = document.createElement("button");
+      b.className = "lesson-cell dlg" + (done ? " completed" : unitLocked ? " locked" : "");
+      b.disabled = unitLocked;
+      b.title = "Dialogo: " + d.title + (d.draft ? " (bozza)" : "");
+      b.setAttribute("aria-label", b.title);
+      b.innerHTML = done ? ico("check") : ico("chat");
+      b.onclick = () => startDialogue(ei, di, "home");
+      lessonsEl.appendChild(b);
+    });
     container.appendChild(unitEl);
   });
-  renderCursuMap(cursu);
+  renderCursuMap(cursu, dmap);
+  const adc = document.getElementById("allDialogsCard");
+  if (adc) { adc.style.display = nDialoghi ? "flex" : "none"; const c = adc.querySelector(".ad-count"); if (c) c.textContent = nDialoghi; }
+  renderInstallCard();
   renderProverbs();
 }
 
@@ -3015,6 +3197,184 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   ctx.fillText(line.trim(), x, y);
   return y;
 }
+/* ============================================================
+   TRADUCI — frasi con Apertium (servizio libero apertium.org,
+   sardo standard LSC), parole dal bocabolàriu dell'app.
+   ============================================================ */
+let traDir = "it-sa";
+let traTimer = null;
+let traSeq = 0;
+const traCache = new Map();
+let traIndexFor = null, traBySard = null, traByIta = null;
+
+function renderTraduci() {
+  loadBocabolariu(activeVariety());
+  updateTraDirUI();
+  const inp = document.getElementById("traInput");
+  if (inp && inp.value.trim()) traduci(); else renderTraDict("");
+}
+function updateTraDirUI() {
+  const it = traDir === "it-sa";
+  document.getElementById("traFrom").textContent = it ? "Italiano" : "Sardu";
+  document.getElementById("traTo").textContent = it ? "Sardu" : "Italiano";
+  document.getElementById("traOutLabel").textContent = it ? "Sardu" : "Italiano";
+  document.getElementById("traInput").placeholder = it ? "Scrivi in italiano… es. Buongiorno, come stai?" : "Iscrie in sardu… es. Bonas dies, comente istas?";
+}
+function swapTra() {
+  traDir = traDir === "it-sa" ? "sa-it" : "it-sa";
+  updateTraDirUI();
+  traduci();
+}
+function traUseOutput() {
+  const out = document.getElementById("traOutText").dataset.plain || "";
+  if (!out) return;
+  document.getElementById("traInput").value = out;
+  swapTra();
+}
+function traInputChanged() {
+  const inp = document.getElementById("traInput");
+  document.getElementById("traCount").textContent = inp.value.length + " / 500";
+  clearTimeout(traTimer);
+  traTimer = setTimeout(traduci, 700);
+}
+async function traduci() {
+  const q = document.getElementById("traInput").value.trim();
+  const box = document.getElementById("traOut"), txt = document.getElementById("traOutText"), note = document.getElementById("traNote");
+  renderTraDict(q);
+  if (!q) { box.hidden = true; return; }
+  box.hidden = false;
+  note.textContent = "";
+  const pair = traDir === "it-sa" ? "ita|srd" : "srd|ita";
+  const key = pair + "\n" + q;
+  const seq = ++traSeq;
+  let out = traCache.get(key);
+  if (!out) {
+    txt.className = "tra-out-text loading";
+    txt.textContent = "Traduco…";
+    try {
+      const body = new URLSearchParams({ langpair: pair, q });   // POST: il testo non finisce nell'indirizzo
+      const r = await fetch("https://apertium.org/apy/translate", { method: "POST", body });
+      const j = await r.json();
+      out = j && j.responseData && j.responseData.translatedText;
+      if (!out) throw new Error("risposta vuota");
+      traCache.set(key, out);
+    } catch (e) {
+      if (seq !== traSeq) return;
+      txt.className = "tra-out-text";
+      txt.textContent = "";
+      txt.dataset.plain = "";
+      note.textContent = navigator.onLine === false
+        ? "Sei offline: per tradurre frasi serve internet. Le parole del bocabolàriu qui sotto funzionano anche offline."
+        : "Il traduttore automatico non risponde in questo momento. Le parole del bocabolàriu qui sotto funzionano lo stesso.";
+      return;
+    }
+  }
+  if (seq !== traSeq) return;                         // nel frattempo il testo è cambiato
+  txt.className = "tra-out-text";
+  // Apertium segna con * le parole che non conosce (con # e @ altri errori)
+  const unk = out.match(/[*#@][^\s.,;:!?()«»"]+/g) || [];
+  txt.dataset.plain = out.replace(/[*#@](?=[^\s])/g, "");
+  txt.innerHTML = escapeHtml(out).replace(/[*#@]([^\s.,;:!?()«»"]+)/g, '<span class="tra-unk" title="Parola non riconosciuta: resta com\'è">$1</span>');
+  note.textContent = unk.length ? "Le parole sottolineate non sono nel dizionario del traduttore e sono rimaste come le hai scritte." : "";
+}
+function traSpeak() { const t = document.getElementById("traOutText").dataset.plain; if (t) speak(t); }
+async function traCopy() {
+  const t = document.getElementById("traOutText").dataset.plain;
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); showToast("Traduzione copiata."); } catch (e) { showToast("Non riesco a copiare: tieni premuto sul testo."); }
+}
+function buildTraIndex() {
+  const v = activeVariety();
+  if (traIndexFor === v && traBySard) return;
+  traBySard = new Map(); traByIta = new Map();
+  const add = (m, k, c) => { if (!k) return; const a = m.get(k); if (a) { if (a.length < 6) a.push(c); } else m.set(k, [c]); };
+  for (const c of BOC[v] || []) {
+    if (c.pending && !canReview()) continue;
+    add(traBySard, normJs(c.s), c);
+    (c.v || []).forEach(x => add(traBySard, normJs(x), c));
+    String(c.i).split(/,\s*/).forEach(g => add(traByIta, normJs(g.trim()), c));
+  }
+  traIndexFor = v;
+}
+const TRA_STOP = new Set(("mi ti si ci vi ne lo la le li gli il i un uno una di a da in con su per tra fra e ed o ma che chi " +
+  "non del della dei delle al alla ai alle nel nella sul sulla mio mia tuo tua suo sua " +
+  "sa sos sas unu una de dae cun pro in a e o ma chi no deo tue issu issa nois bois issos").split(" "));
+
+function renderTraDict(q) {
+  const lab = document.getElementById("traDictLabel"), box = document.getElementById("traDict");
+  if (!lab || !box) return;
+  let words = [...new Set((q.toLowerCase().match(/[a-zàèéìòóùüçñ']+/g) || []).map(w => w.replace(/^'+|'+$/g, "")).filter(w => w.length >= 2))];
+  // in una frase le parole grammaticali (mi, con, il, su, de…) pescano voci senza senso: si tengono solo le parole piene
+  if (words.length > 1) words = words.filter(w => !TRA_STOP.has(normJs(w)));
+  words = words.slice(0, 12);
+  if (!words.length) { lab.hidden = true; box.innerHTML = ""; return; }
+  if (!BOC[activeVariety()]) { lab.hidden = false; box.innerHTML = '<p class="tra-note">Carico il bocabolàriu…</p>'; return; }
+  buildTraIndex();
+  const idx = traDir === "it-sa" ? traByIta : traBySard;
+  const rows = [], seen = new Set();
+  for (const w of words) {
+    const hits = (idx.get(normJs(w)) || []).slice().sort((a, b) => (b.src || "").length - (a.src || "").length);
+    for (const c of hits.slice(0, 2)) {
+      if (seen.has(c.s)) continue;
+      seen.add(c.s);
+      rows.push({ w, c });
+    }
+  }
+  lab.hidden = false;
+  box.innerHTML = rows.length ? rows.slice(0, 14).map(({ w, c }) => `
+    <button class="tra-row" onclick="speak(${escapeHtml(JSON.stringify(c.s))})" title="Ascolta">
+      <span class="ts">${escapeHtml(c.s)}</span>
+      <span class="ti">${escapeHtml(cardMeaning(c))}</span>
+      <span class="tw">${(c.src || "").length >= 2 ? "✓✓ " : ""}${escapeHtml(w)}</span>
+    </button>`).join("")
+    : '<p class="tra-note">Nessuna di queste parole è nel bocabolàriu, oppure è scritta in un\'altra forma: prova con la forma base, per esempio l\'infinito o il singolare.</p>';
+}
+
+/* ============================================================
+   INSTALLAZIONE come app (PWA)
+   ============================================================ */
+function isStandalone() { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+function deviceKind() {
+  const ua = navigator.userAgent;
+  if (/Android/.test(ua)) return "android";
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+  return "desktop";
+}
+function renderInstallCard() {
+  const c = document.getElementById("installCard");
+  if (c) c.style.display = isStandalone() ? "none" : "flex";
+}
+async function installaApp() {
+  if (deferredPrompt) {
+    const p = deferredPrompt;
+    deferredPrompt = null;
+    p.prompt();
+    try { const r = await p.userChoice; if (r.outcome === "accepted") showToast("Fatto! Trovi Limba Mea tra le tue app."); } catch (e) {}
+    return;
+  }
+  const k = deviceKind();
+  const steps = k === "ios" ? [
+      `Tocca il pulsante <b>Condividi</b> ${ico("share")}: in Safari è in basso, in Chrome in alto.`,
+      `Scorri e tocca <b>Aggiungi alla schermata Home</b> ${ico("plus")}.`,
+      `Tocca <b>Aggiungi</b>: Limba Mea compare tra le tue app.`
+    ] : k === "android" ? [
+      `Apri il menu del browser ${ico("dots")} in alto a destra.`,
+      `Tocca <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.`,
+      `Conferma: Limba Mea compare tra le tue app.`
+    ] : [
+      `In <b>Chrome</b> o <b>Edge</b>: clicca l'icona di installazione nella barra dell'indirizzo, oppure menu → <b>Installa Limba Mea</b>.`,
+      `In <b>Safari</b> su Mac: menu File → <b>Aggiungi al Dock</b>.`,
+      `Sul telefono è ancora più comodo: apri questo stesso indirizzo dal cellulare.`
+    ];
+  document.getElementById("installSteps").innerHTML = steps.map(s => `<li>${s}</li>`).join("");
+  document.getElementById("installNote").textContent = k === "ios"
+    ? "Su iPhone e iPad funziona da Safari, e da iOS 16.4 anche da Chrome."
+    : "Una volta installata si apre a tutto schermo e funziona anche senza internet.";
+  document.getElementById("installModal").hidden = false;
+}
+function closeInstallModal() { document.getElementById("installModal").hidden = true; }
+window.addEventListener("appinstalled", () => { deferredPrompt = null; renderInstallCard(); showToast("Limba Mea è installata: la trovi tra le tue app."); });
+
 /* tocco sul cuore della schermata d'accesso: l'animazione riparte */
 function replayLogo(svg) {
   const hero = svg.closest(".auth-hero");
@@ -3127,6 +3487,8 @@ const bocPending = {};          // varietà -> true mentre il file sta arrivando
 /* chiamata dai file in data/ */
 function registerBocabolariu(variety, cards) {
   BOC[variety] = cards;
+  if (variety === traIndexFor) traIndexFor = null;
+  if (variety === activeVariety() && typeof currentScreen !== "undefined" && currentScreen === "traduci") renderTraDict(document.getElementById("traInput").value);
   delete bocPending[variety];
   if (variety === activeVariety() && currentScreen === "iscoberi") renderIscoberi();
   if (variety === activeVariety() && currentScreen === "home") renderDeckLessonCard();
@@ -4393,11 +4755,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
   const b = document.getElementById("installBlock");
   if (b) b.style.display = "block";
 });
-function installApp() {
-  if (!deferredPrompt) { showToast("Su questo browser: usa il menu → «Aggiungi a schermata Home»."); return; }
-  deferredPrompt.prompt();
-  deferredPrompt = null;
-}
+function installApp() { installaApp(); }
 
 /* ---- Avvio ---- */
 (function boot() {

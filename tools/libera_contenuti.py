@@ -150,6 +150,15 @@ DIALOGHI = [
         ("Abba e unu tassu de binu.", "Acqua e un bicchiere di vino.")]),
 ]
 
+# In quale unità del Percorso compare ogni dialogo (titolo del dialogo → titolo del tema)
+DIALOGO_UNITA = {
+    "Presentarsi": "La famiglia", "La famiglia": "La famiglia",
+    "Al bar": "A tavola", "A tavola": "A tavola",
+    "Al mercato": "Frutta e orto", "Il tempo": "Il tempo",
+    "Dal medico": "La salute", "La lingua": "Scuola e parole",
+    "In paese": "Il paese", "La festa": "Feste e tradizioni",
+}
+
 # Proverbi tradizionali nella grafia di Giovanni Spano (Vocabolario
 # sardo-italiano, 1851, pubblico dominio), con la sua traduzione dove
 # l'OCR la conserva intera; corretti solo gli errori di lettura evidenti
