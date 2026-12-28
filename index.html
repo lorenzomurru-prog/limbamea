@@ -351,6 +351,10 @@
     border: 1px solid var(--warn); border-radius: 999px; padding: 2px 8px; vertical-align: middle;
   }
 
+  label .opt { font-weight: 400; color: var(--text-mute); text-transform: none; letter-spacing: 0; }
+  .auth-legal { margin: 14px 0 0; text-align: center; font-size: 0.74rem; color: var(--text-mute); }
+  .auth-legal a { color: inherit; font-weight: 600; }
+
   /* ---- barra in alto: statistiche, Aiuta, Profilo ---- */
   .top-right { display: flex; align-items: center; gap: 14px; }
   .topbar .stats { gap: 13px; }
@@ -1622,6 +1626,11 @@
     <p id="profileName" style="font-weight:600;color:var(--text)">—</p>
     <button class="btn ghost full" onclick="logout()" style="margin-top:6px">Esci</button>
   </div>
+  <div class="setting-block">
+    <h3>Privacy</h3>
+    <p>I tuoi dati restano su questo dispositivo: non abbiamo un server e non usiamo pubblicità né statistiche. Solo la pagina Traduci invia il testo che scrivi al servizio Apertium. <a href="privacy.html" target="_blank" rel="noopener">Leggi l'informativa completa</a>.</p>
+    <button class="btn danger full" onclick="deleteAccount()" style="margin-top:10px">Elimina account e dati</button>
+  </div>
   <div class="setting-block" id="varietyBlock">
     <h3>Varietà che stai imparando</h3>
     <p>Scegli la variante del sardo: cambiano il dìcciu del giorno, i proverbi e i giochi collegati.</p>
@@ -1902,7 +1911,7 @@
         <option value="sassarese">Sassarese — Sassari</option>
         <option value="gallurese">Gallurese — Gallura</option>
       </select>
-      <label for="authLivello">Livello che vuoi raggiungere</label>
+      <label for="authLivello">Livello che vuoi raggiungere <span class="opt">(facoltativo)</span></label>
       <select id="authLivello">
         <option>Principiante</option>
         <option>Intermedio</option>
@@ -1910,18 +1919,18 @@
       </select>
       <label for="authPaese">Paese di provenienza</label>
       <input id="authPaese" placeholder="es. Nùoro, Orgòsolo, Bitti…">
-      <label for="authCitta">Città di domicilio</label>
+      <label for="authCitta">Città di domicilio <span class="opt">(facoltativo)</span></label>
       <input id="authCitta" placeholder="es. Cagliari">
-      <label for="authEta">Età</label>
+      <label for="authEta">Età <span class="opt">(facoltativo)</span></label>
       <input id="authEta" type="number" min="1" max="120" placeholder="es. 28">
-      <label for="authSesso">Sesso</label>
+      <label for="authSesso">Sesso <span class="opt">(facoltativo)</span></label>
       <select id="authSesso">
         <option>Preferisco non dirlo</option>
         <option>Femmina</option>
         <option>Maschio</option>
         <option>Altro</option>
       </select>
-      <label for="authSource">Come ci hai trovato?</label>
+      <label for="authSource">Come ci hai trovato? <span class="opt">(facoltativo)</span></label>
       <select id="authSource">
         <option>Amici / passaparola</option>
         <option>Social network</option>
@@ -1938,6 +1947,7 @@
       <span id="authToggleText">Non hai un profilo?</span>
       <button id="authToggleBtn" onclick="toggleAuthMode()">Registrati</button>
     </div>
+    <p class="auth-legal">Profilo e progressi restano su questo dispositivo. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
   </div>
 </div>
 
@@ -2801,6 +2811,9 @@ function selectAvatarOpt(id) {
   document.querySelectorAll(".avatar-opt").forEach(b => b.classList.toggle("sel", b.dataset.av === id));
 }
 
+/* la password non si salva: solo un'impronta legata al nome utente */
+function passHash(username, pass) { return sha256Hex("limba-mea\n" + username + "\n" + pass); }
+
 function submitAuth() {
   const username = document.getElementById("authUser").value.trim().toLowerCase();
   const pass = document.getElementById("authPass").value;
@@ -2822,7 +2835,7 @@ function submitAuth() {
     if (pass.length < 4) return authError("La password deve avere almeno 4 caratteri.");
     if (users[username]) return authError("Nome utente già esistente. Accedi.");
     users[username] = {
-      paese, variety, pass, isAdmin: false,
+      paese, variety, ph: passHash(username, pass), isAdmin: false,
       avatar: selectedAvatar,
       livello: document.getElementById("authLivello").value,
       citta: document.getElementById("authCitta").value.trim(),
@@ -2835,7 +2848,10 @@ function submitAuth() {
     return enterApp(username, false, paese, variety);
   } else {
     if (!users[username]) return authError("Utente non trovato. Registrati prima.");
-    if (users[username].pass !== pass) return authError("Password errata.");
+    const u = users[username];
+    const ok = u.ph ? u.ph === passHash(username, pass) : u.pass === pass;
+    if (!ok) return authError("Password errata.");
+    if (!u.ph) { u.ph = passHash(username, pass); delete u.pass; setUsers(users); }   // profili vecchi: via il testo in chiaro
     return enterApp(username, false, users[username].paese, users[username].variety);
   }
 }
@@ -2854,6 +2870,20 @@ function enterApp(username, isAdmin, paese, variety) {
   loadAmbientes(account.variety);
   showScreen("home");
   renderHome();
+}
+function deleteAccount() {
+  if (!account) return;
+  const u = account.username;
+  if (!confirm("Eliminare il profilo «" + u + "» da questo dispositivo?\n\nSi cancellano profilo, progressi, preferite e segnalazioni scritte con questo profilo. Non si può annullare.")) return;
+  const users = getUsers();
+  delete users[u];
+  setUsers(users);
+  localStorage.removeItem("limba-state-" + u);
+  localStorage.removeItem("limba-libera-state-" + u);
+  localStorage.setItem("limba-contributions", JSON.stringify(getContribs().filter(c => c.user !== u)));
+  localStorage.setItem("limba-supporters", JSON.stringify(getSupporters().filter(s => s.user !== u)));
+  logout();
+  showToast("Profilo eliminato da questo dispositivo.");
 }
 function logout() {
   localStorage.removeItem("limba-current");

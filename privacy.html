@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Limba Mea</title>
+<meta name="description" content="Informativa sulla privacy di Limba Mea — Ricordiamo il Sardo.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#C45C48">
+<style>
+  /* niente caratteri esterni: questa pagina non contatta nessun servizio di terzi */
+  :root {
+    --bg: #F5F0E8; --surface: #FFFFFF; --text: #1A1A2E; --text-dim: #5E5A52;
+    --accent: #C45C48; --brand: #2E5A7B; --border: rgba(26,26,46,0.10); --tint: rgba(196,92,72,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16161F; --surface: #1F1F2A; --text: #F0EBE1; --text-dim: #B9B3A6;
+            --accent: #D9755F; --brand: #7AA7CC; --border: rgba(240,235,225,0.12); --tint: rgba(217,117,95,0.12); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65;
+         font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 22px 80px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  header img { width: 44px; height: 44px; }
+  header a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.15rem; letter-spacing: .01em; }
+  .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 2.6rem; line-height: 1.1; margin: 6px 0 10px; }
+  h2 { font-size: 1.12rem; margin: 36px 0 8px; }
+  h3 { font-size: 1rem; margin: 20px 0 4px; }
+  p, li { color: var(--text); }
+  .muted { color: var(--text-dim); font-size: .92rem; }
+  a { color: var(--brand); }
+  .box { background: var(--tint); border-left: 4px solid var(--accent); border-radius: 12px; padding: 16px 20px; margin: 22px 0; }
+  .box ul { margin: 6px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .93rem; background: var(--surface); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); }
+  tr:last-child td { border-bottom: 0; }
+  .back { display: inline-block; margin-top: 40px; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.svg" alt="">
+    <a href="./">Limba Mea</a>
+  </header>
+
+  <div class="eyebrow">Informativa sulla privacy</div>
+  <h1>I tuoi dati restano tuoi.</h1>
+  <p class="muted">Ultimo aggiornamento: 28 dicembre 2026</p>
+
+  <div class="box">
+    <strong>In breve</strong>
+    <ul>
+      <li>Limba Mea non ha un server proprio: profilo, progressi e segnalazioni restano <strong>solo sul tuo dispositivo</strong>.</li>
+      <li>Niente pubblicità, niente statistiche di utilizzo, niente cookie di profilazione.</li>
+      <li>Alcune funzioni usano servizi esterni (traduzione, caratteri tipografici, hosting): li trovi elencati qui sotto, con cosa ricevono.</li>
+      <li>Puoi cancellare tutto quando vuoi da <em>Profilo → Elimina account</em>.</li>
+    </ul>
+  </div>
+
+  <h2>1. Chi gestisce l'app</h2>
+  <p>Limba Mea — Ricordiamo il Sardo è un progetto gratuito e a codice aperto (licenza GPL-3.0) per imparare la lingua sarda, curato da un privato e pubblicato su <a href="https://github.com/lorenzomurru-prog/limbamea">GitHub</a>. Per qualsiasi domanda sulla privacy puoi scriverci aprendo una segnalazione nella pagina del progetto: <a href="https://github.com/lorenzomurru-prog/limbamea/issues">github.com/lorenzomurru-prog/limbamea/issues</a>.</p>
+
+  <h2>2. Cosa salva l'app sul tuo dispositivo</h2>
+  <p>Quando crei un profilo e usi l'app, questi dati vengono salvati nella memoria locale del browser o dell'app installata (<em>localStorage</em>). <strong>Non vengono inviati a noi né a nessun altro</strong>: non li vediamo e non possiamo recuperarli.</p>
+  <table>
+    <tr><th>Dato</th><th>A cosa serve</th></tr>
+    <tr><td>Nome utente e password</td><td>Distinguere più profili sullo stesso dispositivo. La password non è salvata in chiaro ma come impronta crittografica (SHA-256).</td></tr>
+    <tr><td>Paese di provenienza e varietà del sardo</td><td>Proporti la varietà giusta. Il paese è l'unico dato richiesto oltre a nome e password.</td></tr>
+    <tr><td>Avatar, livello desiderato, città, età, sesso, come ci hai conosciuto</td><td>Facoltativi. Restano nel profilo sul dispositivo e servono solo a personalizzarlo.</td></tr>
+    <tr><td>Progressi, ripasso, parole preferite, punteggi dei giochi</td><td>Far funzionare il percorso, il ripasso e i giochi.</td></tr>
+    <tr><td>Segnalazioni e giudizi di revisione che scrivi</td><td>Conservarli finché non decidi tu di esportarli e inviarceli (per esempio come file).</td></tr>
+    <tr><td>Preferenze (tema chiaro/scuro, versione dei contenuti)</td><td>Ricordare le tue impostazioni.</td></tr>
+  </table>
+  <p>L'app conserva inoltre una copia dei propri file (pagine, icone, dizionario) per funzionare anche senza internet. Non contiene dati personali.</p>
+
+  <h2>3. Servizi esterni</h2>
+  <p>Per alcune funzioni il tuo dispositivo si collega direttamente a servizi di terzi. Come accade con qualsiasi sito, questi ricevono il tuo <strong>indirizzo IP</strong> e informazioni tecniche sul browser, e li trattano secondo le proprie informative.</p>
+
+  <h3>Traduzione automatica — Apertium</h3>
+  <p>Solo quando usi la pagina <em>Traduci</em>, il testo che scrivi viene inviato al servizio libero del progetto Apertium (<a href="https://apertium.org">apertium.org</a>) per ottenere la traduzione. <strong>Non scrivere nel traduttore dati personali o informazioni riservate.</strong> Le parole del dizionario mostrate sotto la traduzione invece sono cercate sul dispositivo, senza inviare nulla.</p>
+
+  <h3>Caratteri tipografici — Google Fonts</h3>
+  <p>L'app carica i caratteri da Google Fonts (<em>fonts.googleapis.com</em>, <em>fonts.gstatic.com</em>), servizio di Google. Vedi l'<a href="https://policies.google.com/privacy?hl=it">informativa privacy di Google</a>.</p>
+
+  <h3>Hosting — GitHub Pages</h3>
+  <p>Il sito è ospitato da GitHub Pages (GitHub, Inc.), che può registrare dati tecnici delle visite, come l'indirizzo IP, per sicurezza e funzionamento. Vedi la <a href="https://docs.github.com/it/site-policy/privacy-policies/github-general-privacy-statement">dichiarazione sulla privacy di GitHub</a>.</p>
+
+  <h3>Pronuncia</h3>
+  <p>Il pulsante <em>Ascolta</em> usa la sintesi vocale del tuo dispositivo. Su alcuni sistemi e browser le voci funzionano online, e il testo da leggere è elaborato dal servizio vocale del produttore del sistema operativo o del browser.</p>
+
+  <h3>Condivisione e donazioni</h3>
+  <p>Se condividi un proverbio, l'immagine viene passata all'app che scegli tu. Se in futuro saranno attive le donazioni, il pagamento avverrà sulla pagina del servizio esterno scelto (per esempio PayPal), con la sua informativa: Limba Mea non riceve né conserva dati di pagamento.</p>
+
+  <h2>4. Basi giuridiche</h2>
+  <p>I dati salvati sul dispositivo restano sotto il tuo controllo e non sono trattati da noi. Per i servizi esterni, il collegamento avviene perché lo richiedi tu usando la funzione (per esempio premendo <em>Traduci</em>), o per il legittimo interesse a far funzionare e mostrare correttamente l'app (caratteri e hosting), ai sensi dell'art. 6 del Regolamento UE 2016/679 (GDPR).</p>
+
+  <h2>5. Per quanto tempo e come cancellare</h2>
+  <p>I dati restano sul dispositivo finché non li cancelli. Puoi farlo in tre modi:</p>
+  <ul>
+    <li><strong>Profilo → Elimina account</strong>: cancella il profilo, i progressi e le segnalazioni scritte con quel profilo su questo dispositivo;</li>
+    <li>cancellando i dati del sito dalle impostazioni del browser;</li>
+    <li>disinstallando l'app.</li>
+  </ul>
+  <p>Non avendo copie dei tuoi dati, non possiamo né recuperarli né cancellarli al posto tuo.</p>
+
+  <h2>6. Minori</h2>
+  <p>Limba Mea è adatta a tutte le età e non raccoglie dati sui propri server. I genitori possono controllare e cancellare in qualsiasi momento i dati salvati sul dispositivo come descritto al punto 5.</p>
+
+  <h2>7. I tuoi diritti</h2>
+  <p>Il GDPR ti riconosce il diritto di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione. Per i dati sul dispositivo li eserciti direttamente dall'app; per quelli trattati dai servizi esterni puoi rivolgerti a loro. Puoi sempre contattarci (punto 1) e, se ritieni che i tuoi dati siano trattati in modo scorretto, presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+
+  <h2>8. Modifiche</h2>
+  <p>Se l'app cambierà, per esempio con un sistema per condividere le segnalazioni online, aggiorneremo questa pagina prima di attivare la novità e indicheremo qui sopra la data dell'ultimo aggiornamento.</p>
+
+  <a class="back" href="./">← Torna a Limba Mea</a>
+</main>
+</body>
+</html>
