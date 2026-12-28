@@ -352,6 +352,16 @@
   }
 
   label .opt { font-weight: 400; color: var(--text-mute); text-transform: none; letter-spacing: 0; }
+  .auth-install {
+    display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 20px; padding: 12px 16px;
+    border: 1.5px solid var(--brand); border-radius: 14px; background: rgba(46,90,123,0.07);
+    color: var(--brand); text-align: left; transition: background .15s, transform .15s;
+  }
+  .auth-install[hidden] { display: none; }
+  .auth-install:hover { background: rgba(46,90,123,0.13); transform: translateY(-1px); }
+  .auth-install .ico { width: 26px; height: 26px; flex-shrink: 0; }
+  .auth-install strong { display: block; font-family: 'Montserrat', sans-serif; font-size: 0.9rem; color: var(--text); }
+  .auth-install small { display: block; font-size: 0.76rem; color: var(--text-dim); margin-top: 1px; }
   .auth-legal { margin: 14px 0 0; text-align: center; font-size: 0.74rem; color: var(--text-mute); }
   .auth-legal a { color: inherit; font-weight: 600; }
 
@@ -1894,6 +1904,10 @@
       <svg class="lm-word" aria-hidden="true"><use href="#lm-parola"/></svg>
       <div class="lm-tag">Ricordiamo il sardo</div>
     </div>
+    <button class="auth-install" id="authInstall" onclick="installaApp()" hidden>
+      <span data-ico="download"></span>
+      <span><strong>Scarica l'app sul telefono</strong><small>gratis · funziona anche senza internet</small></span>
+    </button>
     <p class="auth-mission" id="authMission"><em>Limba mea</em>, «la mia lingua». Limba Mea nasce per <strong>tenere viva la lingua sarda</strong>. Ogni anno il sardo perde parlanti: qui lo impari con lezioni brevi, parole, proverbi e giochi, partendo dal logudorese-nuorese. Le altre varietà arriveranno con l'aiuto di chi le parla. Un patrimonio di secoli: impararlo è un piccolo gesto per non lasciarlo scomparire.</p>
     <h2 id="authTitle">Intra in Limba Mea</h2>
     <p id="authSub">Bentornadu! Accedi per continuare a imparare.</p>
@@ -2756,6 +2770,7 @@ function updateStats() {
 let authMode = "login";
 function showAuth() {
   document.getElementById("authScreen").classList.add("active");
+  renderInstallCard();
   renderAuth();
   renderAvatarGrid();
 }
@@ -3373,6 +3388,8 @@ function deviceKind() {
 function renderInstallCard() {
   const c = document.getElementById("installCard");
   if (c) c.style.display = isStandalone() ? "none" : "flex";
+  const a = document.getElementById("authInstall");
+  if (a) a.hidden = isStandalone();
 }
 async function installaApp() {
   if (deferredPrompt) {
