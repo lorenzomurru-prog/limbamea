@@ -3273,7 +3273,10 @@ function traSostituisci(text, map) {
     const k = traKey(w);
     let r = map.get(k);
     if (!r && /os$/.test(k) && map.get(k.slice(0, -2) + "u")) r = map.get(k.slice(0, -2) + "u").replace(/u$/, "os");   // fìgios → fizos
-    if (!r && /s$/.test(k) && map.get(k.slice(0, -1))) r = map.get(k.slice(0, -1)) + "s";                            // castàngias → castanzas
+    if (!r && /s$/.test(k) && map.get(k.slice(0, -1))) {                                                            // castàngias → castanzas
+      const base = map.get(k.slice(0, -1));
+      r = /u$/.test(base) ? base.slice(0, -1) + "os" : base + "s";                                                 // mannois → jajos
+    }
     if (!r) return w;
     const nuovo = w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
     fatti.push([w, nuovo]);
@@ -3291,12 +3294,17 @@ async function traCopy() {
    che hanno «lsc» dicono come si scrive la stessa parola nella varietà (fizu, muzère).
    Chiavi senza accenti e con tz = z, così «fitzu» e «fizu» sono la stessa parola. */
 let traLscToVar = new Map(), traVarToLsc = new Map();
+const TRA_PREFERITE = {
+  "logudorese-nuorese": { mannoi: "jaju", mannai: "jaja" },   // nonno, nonna (Farina: jaju, jaja)
+};
 function traKey(w) { return normJs(w).replace(/tz/g, "z"); }
 function buildTraIndex() {
   const v = activeVariety();
   if (traIndexFor === v && traBySard) return;
   traBySard = new Map(); traByIta = new Map();
   traLscToVar = new Map(); traVarToLsc = new Map();
+  // sinonimi che Apertium sceglie ma che nella varietà si dicono in un altro modo
+  for (const [da, a] of Object.entries(TRA_PREFERITE[v] || {})) traLscToVar.set(traKey(da), a);
   for (const c of BOC[v] || []) {
     if (!c.lsc) continue;
     traLscToVar.set(traKey(c.lsc), c.s);

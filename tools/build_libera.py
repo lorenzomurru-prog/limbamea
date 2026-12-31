@@ -255,6 +255,19 @@ def forme(w):
     return [base, base[:-len(suf)] + suf]
 
 
+def pulisci_glossa(g):
+    """Una glossa di Farina ridotta a una o poche parole italiane, o None."""
+    g = re.split(r"\s(?:ecc|pure|o|opp|anche|come|cioè|detto|specie)\b", g.strip())[0].strip()
+    g = re.sub(r"^(?:il|lo|la|i|gli|le|un|una|uno)\s+", "", g)
+    g = re.sub(r"^(?:o|opp|pure)\s+\S+\s+", "", g)          # «o marmuru marmo» → «marmo»
+    if re.search(r"\b(?:origin[ei]|cat|sp|lat|it|etim|deriv)\b", g):
+        return None                                         # note d'etimologia, non significati
+    if (ITA_WORD.match(g) and len(g.split()) <= 3 and not g.startswith(("v ", "v. "))
+            and g.split()[0] not in FARINA_STOP):
+        return g
+    return None
+
+
 def farina_pagine():
     """{pagina: [testo colonna sinistra, testo colonna destra]} dal testo per colonne."""
     txt = unicodedata.normalize("NFC", open(FARINA_COLONNE, encoding="utf-8").read())
@@ -288,31 +301,30 @@ def parse_farina_colonne():
                     continue
                 heads, rest = forme(m.group(1)), m.group(3).strip()
                 head = heads[0]
+                # «jaja-u nonna-o»: la forma femminile va col significato femminile,
+                # la maschile col maschile (jaja = nonna, jaju = nonno)
+                coppia = len(heads) == 2
                 if rest.startswith("id."):
                     after = rest[3:].lstrip()
                     if after.startswith("-o") and head.endswith("u"):
-                        gl = [head[:-1] + "o"]
-                    elif after.startswith("-a") and head.endswith("a"):
-                        gl = [head]
-                    elif not after.startswith("-"):
-                        gl = [head]
+                        per_head = [[head[:-1] + "o"]] * len(heads)
+                    elif not after.startswith("-") or (after.startswith("-a") and head.endswith("a")):
+                        per_head = [[h] for h in heads] if coppia else [[head]]
                     else:
                         continue
                 else:
                     first = re.split(r"[;.(]", rest, 1)[0]
-                    gl = []
-                    for g in [x for g0 in first.split(",") for x in forme(g0.strip())]:
-                        g = re.split(r"\s(?:ecc|pure|o|opp|anche|come|cioè|detto|specie)\b", g.strip())[0].strip()
-                        g = re.sub(r"^(?:il|lo|la|i|gli|le|un|una|uno)\s+", "", g)
-                        g = re.sub(r"^(?:o|opp|pure)\s+\S+\s+", "", g)          # «o marmuru marmo» → «marmo»
-                        if re.search(r"\b(?:origin[ei]|cat|sp|lat|it|etim|deriv)\b", g):
-                            continue                                          # note d'etimologia, non significati
-                        if (ITA_WORD.match(g) and len(g.split()) <= 3 and not g.startswith(("v ", "v. "))
-                                and g.split()[0] not in FARINA_STOP):
-                            gl.append(g)
-                    gl = gl[:3]
-                if gl:
-                    for h in heads:
+                    gruppi = [[pulisci_glossa(x) for x in forme(g0.strip())] for g0 in first.split(",")]
+                    per_head = []
+                    for k in range(len(heads)):
+                        gl = []
+                        for gr in gruppi:
+                            for g in ([gr[k]] if coppia and len(gr) == 2 else gr):
+                                if g and g not in gl:
+                                    gl.append(g)
+                        per_head.append(gl[:3])
+                for h, gl in zip(heads, per_head):
+                    if gl:
                         sa_it.setdefault(h.lower(), gl)
     it_sa = collections.defaultdict(set)
     for n in sorted(pages):
@@ -339,6 +351,10 @@ def parse_farina_colonne():
 FARINA_SOLO_PUBBLICHE = True
 
 # Decisioni prese a mano sulle voci in cui Farina corregge le fonti libere
+# Errori evidenti delle fonti libere: mannai è femminile (Apertium stesso lo
+# segna «sostantivo f.») ma la traduce «nonno».
+FONTI_CORREGGE = {"mannai": "nonna", "fizastru": "figliastro"}
+
 FARINA_CORREGGE = {"muzère": "moglie", "balanzu": "guadagno, lucro", "tinu": "senno",
                    "trucu": "collo", "fracu": "odore, profumo"}
 
@@ -485,6 +501,10 @@ def build_dictionaries():
         varianti = nuorese_da_lsc(d, sa_it, it_sa, same)
         print("Forme nuoresi al posto di quelle standard (LSC): %d (es. %s)"
               % (len(varianti), ", ".join("%s→%s" % x for x in varianti[:6])))
+    for s, i in FONTI_CORREGGE.items():                  # errori evidenti delle fonti libere
+        c = d.get(norm(s))
+        if c is not None:
+            c["i"] = [i]
     for s, i in FARINA_CORREGGE.items():                 # Farina corregge la fonte libera
         c = d.get(norm(s))
         if c is not None:
@@ -504,7 +524,8 @@ def lsc_candidati(s):
     """Forme nuoresi possibili di una parola del sardo standard: la LSC scrive
     con g dolce (fìgiu, mugere) ciò che in logudorese-nuorese è z (fizu, muzère)."""
     out = set()
-    for a, b in ((r"gi(?=[aeiou])", "z"), (r"g(?=[ei])", "z"), (r"gi(?=[aeiou])", "tz"), (r"g(?=[ei])", "tz")):
+    for a, b in ((r"gi(?=[aeiou])", "z"), (r"g(?=[ei])", "z"), (r"gi(?=[aeiou])", "tz"), (r"g(?=[ei])", "tz"),
+                 (r"^gi(?=[aeiou])", "j")):                      # giaju → jaju
         w = re.sub(a, b, s)
         if w != s:
             out.add(w)
