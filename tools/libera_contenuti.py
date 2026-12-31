@@ -88,7 +88,7 @@ TEMI = [
     ("La salute", {"logudorese-nuorese": "Sa salude", "campidanese": "Sa saludi"},
      ["malattia", "febbre", "medicina", "ospedale", "sangue", "ferita", "tosse", "salute", "malato", "guarire",
       "sudore", "sonno", "fame", "sete", "osso", "respiro"]),
-    ("In viaggio", {"logudorese-nuorese": "In biazu", "campidanese": "In biàxi"},
+    ("In viaggio", {"logudorese-nuorese": "In viazu", "campidanese": "In biàxi"},
      ["viaggio", "cammino", "treno", "valigia", "biglietto", "partenza", "arrivo", "lontano", "vicino", "sentiero",
       "confine", "straniero", "mappa", "ritorno", "nord", "sud"]),
 ]
@@ -184,6 +184,8 @@ FARINA_CORSO = {
     "carnevale": "carrasecare", "processione": "prozzessione", "nozze": "cojubiu", "battesimo": "battizu",
     "lezione": "lessione", "lettera": "littera", "parola": "faveddu", "medicina": "medichina",
     "sete": "sìdiu", "fame": "gana", "valigia": "balliza", "lontano": "tesu", "sentiero": "andatta",
+    "cuoco": "cuchineri", "fornaio": "iffurradore", "fiducia": "fidussia", "biglietto": "billètte",
+    "viaggio": "viazu",          # Farina scrive biazu; a Nuoro si dice viazu (curatore, 2026-12-31)
 }
 
 # In quale unità del Percorso compare ogni dialogo (titolo del dialogo → titolo del tema)
