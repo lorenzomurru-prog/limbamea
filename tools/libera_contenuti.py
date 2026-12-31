@@ -103,50 +103,50 @@ DIALOGHI = [
         ("Mi naro Maria. E tue?", "Mi chiamo Maria. E tu?"),
         ("Deo so Giuanne. De ue ses?", "Io sono Giovanni. Di dove sei?"),
         ("So de Nùgoro, ma bivo in Casteddu.", "Sono di Nuoro, ma vivo a Cagliari.")]),
-    ("In su tzilleri", "Al bar", "plate", [
-        ("Bonas dies! Ite pigas?", "Buongiorno! Cosa prendi?"),
-        ("Unu cafè, pro praghere.", "Un caffè, per favore."),
+    ("In su zilleri", "Al bar", "plate", [
+        ("Bonas dies! Itte piccas?", "Buongiorno! Cosa prendi?"),
+        ("Unu cafè, pro piachere.", "Un caffè, per favore."),
         ("Cun late o chene late?", "Con latte o senza latte?"),
-        ("Chene late, gràtzias.", "Senza latte, grazie.")]),
+        ("Chene late, grassias.", "Senza latte, grazie.")]),
     ("In su mercadu", "Al mercato", "basket", [
         ("Cantu costat su casu?", "Quanto costa il formaggio?"),
-        ("Deghe euros su chilu.", "Dieci euro al chilo."),
+        ("Deche euros su chilu.", "Dieci euro al chilo."),
         ("Mi nde das mesu chilu?", "Me ne dai mezzo chilo?"),
-        ("Eja, luego. Àteru?", "Sì, subito. Altro?")]),
-    ("Sa famìlia", "La famiglia", "family", [
+        ("Eja, luègo. Atteru?", "Sì, subito. Altro?")]),
+    ("Sa famillia", "La famiglia", "family", [
         ("As frades?", "Hai fratelli?"),
         ("Eja, appo una sorre e unu frade.", "Sì, ho una sorella e un fratello."),
-        ("Babbu tuu ite traballu fachet?", "Tuo padre che lavoro fa?"),
+        ("Babbu tuu itte traballu fachet?", "Tuo padre che lavoro fa?"),
         ("Est pastore e at berbèches in su sartu.", "Fa il pastore e ha delle pecore in campagna.")]),
     ("Su tempus", "Il tempo", "sun", [
-        ("Ite tempus fachet oe?", "Che tempo fa oggi?"),
-        ("Oe fachet bellu, ma cras at a pròere.", "Oggi fa bello, ma domani pioverà."),
-        ("Tando andamus a su mare oe?", "Allora andiamo al mare oggi?"),
+        ("Itte tempus fachet oje?", "Che tempo fa oggi?"),
+        ("Oje fachet bellu, ma cras at a pròghere.", "Oggi fa bello, ma domani pioverà."),
+        ("Tando andamus a su mare oje?", "Allora andiamo al mare oggi?"),
         ("Eja, est una bona idea!", "Sì, è una buona idea!")]),
     ("Dae su dotore", "Dal medico", "cross", [
-        ("Ite ti dolet?", "Cosa ti fa male?"),
+        ("Itte ti dolet?", "Cosa ti fa male?"),
         ("Mi dolet sa conca e appo calentura.", "Mi fa male la testa e ho la febbre."),
         ("Dae cando ses gasi?", "Da quando stai così?"),
         ("Dae eris a sero.", "Da ieri sera.")]),
     ("Sa limba", "La lingua", "book", [
-        ("Faeddas su sardu?", "Parli il sardo?"),
-        ("Unu pagu. Lu so imparende.", "Un po'. Lo sto imparando."),
-        ("Proite lu ses imparende?", "Perché lo stai imparando?"),
+        ("Faveddas su sardu?", "Parli il sardo?"),
+        ("Unu pacu. Lu so imparande.", "Un po'. Lo sto imparando."),
+        ("Proitte lu ses imparande?", "Perché lo stai imparando?"),
         ("Ca est sa limba de sos jajos meos.", "Perché è la lingua dei miei nonni.")]),
     ("In bidda", "In paese", "church", [
         ("Mi naras ue est sa cresia?", "Mi dici dov'è la chiesa?"),
-        ("Est in sa pratta, a manu dereta.", "È in piazza, sulla destra."),
+        ("Est in sa pratta, a manu deretta.", "È in piazza, sulla destra."),
         ("Est a tesu?", "È lontano?"),
-        ("Nono, est a curzu. Duos minutos a pee.", "No, è vicino. Due minuti a piedi.")]),
+        ("Nono, est a curzu. Duos minutos a pede.", "No, è vicino. Due minuti a piedi.")]),
     ("Sa festa", "La festa", "mask", [
         ("Benis a sa festa de su santu?", "Vieni alla festa del santo?"),
         ("Eja, cherjo bìdere sos ballos.", "Sì, voglio vedere i balli."),
         ("Ballas tue puru?", "Balli anche tu?"),
         ("Nono, deo canto in sa cresia.", "No, io canto in chiesa.")]),
     ("A mesa", "A tavola", "bread", [
-        ("Ite b'at de mandigare?", "Cosa c'è da mangiare?"),
-        ("B'at minestra e petza arrustida.", "C'è minestra e carne arrosto."),
-        ("E de bufare?", "E da bere?"),
+        ("Itte b'at de manicare?", "Cosa c'è da mangiare?"),
+        ("B'at minestra e petta arrustia.", "C'è minestra e carne arrosto."),
+        ("E de buffare?", "E da bere?"),
         ("Abba e unu tassu de binu.", "Acqua e un bicchiere di vino.")]),
 ]
 
