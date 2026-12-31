@@ -1447,7 +1447,7 @@
   </div>
 </div>
 
-<div class="container" id="homeScreen">
+<div class="container" id="homeScreen" style="display:none">
   <div class="hero">
     <div class="eyebrow" id="homeEyebrow">Sardo logudorese-nuorese · livello principiante</div>
     <h1>Impara il sardo, <em>una parola</em> al giorno.</h1>
@@ -1610,6 +1610,14 @@
   </div>
   <div class="section-label" id="traDictLabel" hidden>Nel bocabolàriu</div>
   <div class="tra-dict" id="traDict"></div>
+  <button class="entry-card" onclick="showScreen('home')" style="margin-top:28px">
+    <div class="entry-emoji" data-ico="star"></div>
+    <div class="entry-body">
+      <h3>Vuoi imparare il sardo?</h3>
+      <p>Lezioni brevi, dialoghi e ripasso: il Percorso ti porta passo passo.</p>
+    </div>
+    <div class="entry-arrow">→</div>
+  </button>
   <p class="tra-privacy">Le frasi le traduce il servizio libero di <a href="https://apertium.org" target="_blank" rel="noopener">Apertium</a>, in sardo standard (Limba Sarda Comuna): il testo che scrivi viene inviato ai loro server. È una traduzione automatica e può sbagliare; per le singole parole fidati del bocabolàriu.</p>
 </div>
 
@@ -1871,11 +1879,11 @@
 
 <div class="bottom-nav">
   <div class="bottom-nav-inner">
-    <button class="nav-btn" id="nav-traduci" onclick="showScreen('traduci')">
+    <button class="nav-btn active" id="nav-traduci" onclick="showScreen('traduci')">
       <svg viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c.6 3 2.8 5.6 5.6 6.8M10 5c-.7 3.4-3 6-6 7.4"/><path d="M12.5 21l4-9.5 4 9.5M14 17.5h5"/></svg>
       <span>Traduci</span>
     </button>
-    <button class="nav-btn active" id="nav-home" onclick="showScreen('home')">
+    <button class="nav-btn" id="nav-home" onclick="showScreen('home')">
       <svg viewBox="0 0 24 24"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
       <span>Percorso</span>
     </button>
@@ -2883,8 +2891,8 @@ function enterApp(username, isAdmin, paese, variety) {
   refillHearts();
   loadCursu(account.variety);
   loadAmbientes(account.variety);
-  showScreen("home");
-  renderHome();
+  renderHome();                 // il Percorso si prepara dietro le quinte
+  showScreen("traduci");        // ma all'apertura si vede subito il traduttore
 }
 function deleteAccount() {
   if (!account) return;
@@ -2978,7 +2986,7 @@ function exportContributions() {
   URL.revokeObjectURL(url);
 }
 
-let currentScreen = "home";
+let currentScreen = "traduci";
 let lastCompleted = null;      // per animare la cella appena completata
 
 function showScreen(name) {
