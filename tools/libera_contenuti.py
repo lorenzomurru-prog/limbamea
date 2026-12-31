@@ -126,7 +126,7 @@ DIALOGHI = [
     ("Dae su dotore", "Dal medico", "cross", [
         ("Itte ti dolet?", "Cosa ti fa male?"),
         ("Mi dolet sa conca e appo calentura.", "Mi fa male la testa e ho la febbre."),
-        ("Dae cando ses gasi?", "Da quando stai così?"),
+        ("Dae cando ses gai?", "Da quando stai così?"),
         ("Dae eris a sero.", "Da ieri sera.")]),
     ("Sa limba", "La lingua", "book", [
         ("Faveddas su sardu?", "Parli il sardo?"),
