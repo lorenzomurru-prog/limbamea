@@ -170,7 +170,7 @@ FARINA_CORSO = {
     # tempo, mesi, numeri
     "oggi": "oje", "inverno": "iberru", "autunno": "attonzu", "aprile": "aprile",
     "settembre": "capidanne", "ottobre": "Santu Gabinu", "novembre": "Sant’Andria",
-    "quattro": "battor", "dieci": "deche", "mille": "mille",
+    "quattro": "battor", "sette": "sette", "dieci": "deche", "mille": "mille",
     # aggettivi e verbi
     "freddo": "frittu", "ricco": "riccu", "stanco": "istraccu", "fare": "fachere", "vedere": "biere",
     "mangiare": "manicare", "bere": "buffare", "parlare": "faveddare", "aprire": "apperrere",
