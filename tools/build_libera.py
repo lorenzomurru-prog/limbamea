@@ -317,6 +317,10 @@ def parse_farina_colonne():
     return sa_it, it_sa
 
 
+# Le parole che si trovano SOLO in Farina: decisione del curatore (2026-12-31) di
+# pubblicarle subito. Per ritirarle tutte: False e rilanciare build + export.
+FARINA_SOLO_PUBBLICHE = True
+
 # Decisioni prese a mano sulle voci in cui Farina corregge le fonti libere
 FARINA_CORREGGE = {"muzère": "moglie", "balanzu": "guadagno, lucro", "tinu": "senno",
                    "trucu": "collo", "fracu": "odore, profumo"}
@@ -424,7 +428,7 @@ def build_dictionaries():
             c = d.get(norm(s))
             if c is None:
                 if gl[0].split()[0] in lemmas:          # solo parole italiane note: niente frammenti
-                    add("logudorese-nuorese", s, gl[0], "", "F", pending=True)
+                    add("logudorese-nuorese", s, gl[0], "", "F", pending=not FARINA_SOLO_PUBBLICHE)
                     new += 1
             elif any(same(g, x) for g in gl for x in c["i"]) or any(same(i, x) for i in it_sa.get(norm(s), ()) for x in c["i"]):
                 c["src"].add("F")
@@ -468,8 +472,9 @@ def build_dictionaries():
             c["pending"] = False
             c.pop("fa", None)
             fix += 1
-    print("Farina (%s): %d voci · %d confermano · %d nuove da verificare · %d significati in più · %d corrette"
-          % ("colonne" if os.path.exists(FARINA_COLONNE) else "OCR grezzo", len(far), conf, new, alt, fix))
+    print("Farina (%s): %d voci · %d confermano · %d nuove (%s) · %d significati in più · %d corrette"
+          % ("colonne" if os.path.exists(FARINA_COLONNE) else "OCR grezzo", len(far), conf, new,
+             "pubblicate" if FARINA_SOLO_PUBBLICHE else "da verificare", alt, fix))
 
     return dicts
 

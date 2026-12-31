@@ -24,13 +24,13 @@ l'approvazione di un madrelingua.
 Luigi Farina, *Bocabolariu sardu nugoresu-italianu, italiano-sardo nuorese*,
 edizione riveduta e ampliata del 2002. **Non è di pubblico dominio**: non ne
 riportiamo definizioni, esempi o note. Lo usiamo solo come riferimento di
-verifica, per singole corrispondenze tra parole, cioè fatti:
+verifica e integrazione, per singole corrispondenze tra parole, cioè fatti:
 - se conferma una parola già presente nelle fonti libere, la parola riceve
   una fonte in più;
 - se dà un significato diverso, lo mostriamo accanto al nostro (una o due
   parole, mai la definizione completa);
-- se riporta una parola assente dalle fonti libere, la voce entra nell'app
-  solo dopo la conferma di un madrelingua.
+- se riporta una parola assente dalle fonti libere, la aggiungiamo con il suo
+  primo significato (solo la corrispondenza tra le due parole) e Farina come fonte.
 
 ## Mappa
 Profilo costiero della Sardegna da Natural Earth 1:10m, pubblico dominio.
