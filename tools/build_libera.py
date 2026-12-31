@@ -238,6 +238,90 @@ def parse_farina(ita_lemmas):
     return list(pairs.values())
 
 
+FARINA_COLONNE = os.path.join(ROOT, "_farina_colonne.txt")   # da tools/farina_colonne.js
+FARINA_SA_IT = range(1, 156)          # pagine sardo → italiano; poi italiano → sardo fino a 707
+ITA_WORD = re.compile(r"^[a-zàèéìòóù'’ ]{3,30}$")
+
+
+def farina_pagine():
+    """{pagina: [testo colonna sinistra, testo colonna destra]} dal testo per colonne."""
+    txt = unicodedata.normalize("NFC", open(FARINA_COLONNE, encoding="utf-8").read())
+    parts = re.split(r"^===PAGE (\d+) [^\n]*===\n", txt, flags=re.M)
+    pages = {}
+    for k in range(1, len(parts), 2):
+        cols = []
+        for c in parts[k + 1].split("---DX---"):
+            lines = c.replace("---SX---\n", "").strip("\n").split("\n")
+            if lines and len(lines[0]) < 30:          # testatina: «anzua 20», «21 appoddicare»
+                lines = lines[1:]
+            col = "\n".join(lines)
+            col = re.sub(r"(?<=[a-zàèéìòóù])- (?=[a-zàèéìòóù])", "", col)   # parole spezzate a fine riga
+            cols.append(col)
+        pages[int(parts[k])] = cols
+    return pages
+
+
+def parse_farina_colonne():
+    """Dal testo per colonne: le voci sardo → italiano (solo parole singole e le
+    prime glosse, mai definizioni o esempi) e, dalla parte italiano → sardo, le
+    corrispondenze usate solo come seconda conferma."""
+    pages = farina_pagine()
+    sa_it = {}
+    for n in FARINA_SA_IT:
+        for col in pages.get(n, []):
+            for line in col.split("\n"):
+                m = re.match(r"^([a-zàèéìòóùí’']{2,18}),?\s+((?:\([^)]*\)\s*)*)(.*)$", line)
+                if not m:
+                    continue
+                head, rest = m.group(1), m.group(3).strip()
+                if rest.startswith("id."):
+                    after = rest[3:].lstrip()
+                    if after.startswith("-o") and head.endswith("u"):
+                        gl = [head[:-1] + "o"]
+                    elif after.startswith("-a") and head.endswith("a"):
+                        gl = [head]
+                    elif not after.startswith("-"):
+                        gl = [head]
+                    else:
+                        continue
+                else:
+                    first = re.split(r"[;.(]", rest, 1)[0]
+                    gl = []
+                    for g in first.split(","):
+                        g = re.split(r"\s(?:ecc|pure|o|opp|anche|come|cioè|detto|specie)\b", g.strip())[0].strip()
+                        g = re.sub(r"^(?:il|lo|la|i|gli|le|un|una|uno)\s+", "", g)
+                        g = re.sub(r"^(?:o|opp|pure)\s+\S+\s+", "", g)          # «o marmuru marmo» → «marmo»
+                        if re.search(r"\b(?:origin[ei]|cat|sp|lat|it|etim|deriv)\b", g):
+                            continue                                          # note d'etimologia, non significati
+                        if (ITA_WORD.match(g) and len(g.split()) <= 3 and not g.startswith(("v ", "v. "))
+                                and g.split()[0] not in FARINA_STOP):
+                            gl.append(g)
+                    gl = gl[:3]
+                if gl:
+                    sa_it.setdefault(head.lower(), gl)
+    it_sa = collections.defaultdict(set)
+    for n in sorted(pages):
+        if n in FARINA_SA_IT:
+            continue
+        for col in pages[n]:
+            for line in col.split("\n"):
+                m = re.match(r"^([a-zàèéìòóù]{3,20})(?:-[a-zàèéìòóù]+)*\s+(.*)$", line)
+                if not m:
+                    continue
+                ita = m.group(1)
+                body = re.sub(r"\([^)]*\)", "", m.group(2))
+                for tok in re.split(r"[;,.]", body)[:6]:
+                    tok = tok.strip().split("-")[0]
+                    if re.match(r"^[a-zàèéìòóù]{3,18}$", tok) and tok != "id":
+                        it_sa[norm(tok)].add(ita)
+    return sa_it, it_sa
+
+
+# Decisioni prese a mano sulle voci in cui Farina corregge le fonti libere
+FARINA_CORREGGE = {"muzère": "moglie", "balanzu": "guadagno, lucro", "tinu": "senno",
+                   "trucu": "collo", "fracu": "odore, profumo"}
+
+
 PORRU_POS = {"va": "verbo", "vn": "verbo", "vr": "verbo", "nm": "sostantivo m.", "nf": "sostantivo f.",
              "agg": "aggettivo", "avv": "avverbio", "prep": "preposizione", "cong": "congiunzione",
              "interj": "interiezione"}
@@ -325,26 +409,67 @@ def build_dictionaries():
     content = {norm(x["i"]).split()[0].strip(",") for x in ap
                if x["c"].startswith(("sostantivo", "aggettivo", "verbo"))}
     lemmas = {w for w in content if len(w) >= 4 and w not in FARINA_STOP}
-    far = parse_farina(lemmas)
     d = dicts["logudorese-nuorese"]
-    conf = new = alt = 0
-    for s, i in far:
-        if not plausible_sard(s) or len(s) > 14:     # parole incollate dall'OCR
-            continue
+    conf = new = alt = fix = 0
+
+    def same(a, b):
+        return norm(a) == norm(b) or (len(norm(a)) >= 5 and norm(a)[:5] == norm(b)[:5])
+
+    if os.path.exists(FARINA_COLONNE):
+        # testo letto colonna per colonna: le glosse sono quelle vere di Farina
+        sa_it, it_sa = parse_farina_colonne()
+        for s, gl in sa_it.items():
+            if not plausible_sard(s) or len(s) > 14:
+                continue
+            c = d.get(norm(s))
+            if c is None:
+                if gl[0].split()[0] in lemmas:          # solo parole italiane note: niente frammenti
+                    add("logudorese-nuorese", s, gl[0], "", "F", pending=True)
+                    new += 1
+            elif any(same(g, x) for g in gl for x in c["i"]) or any(same(i, x) for i in it_sa.get(norm(s), ()) for x in c["i"]):
+                c["src"].add("F")
+                if len(c["src"]) >= 2:
+                    c["pending"] = False
+                conf += 1
+            else:
+                c["fa"] = ", ".join(gl[:2])          # significato di Farina, mostrato accanto al nostro
+                alt += 1
+        # conferme dalla sola parte italiano → sardo
+        for k, c in d.items():
+            if "F" not in c["src"] and any(same(i, x) for i in it_sa.get(k, ()) for x in c["i"]):
+                c["src"].add("F")
+                if len(c["src"]) >= 2:
+                    c["pending"] = False
+                c.pop("fa", None)
+                conf += 1
+        far = sa_it
+    else:
+        far = parse_farina(lemmas)
+        for s, i in far:
+            if not plausible_sard(s) or len(s) > 14:     # parole incollate dall'OCR
+                continue
+            c = d.get(norm(s))
+            if c is None:
+                add("logudorese-nuorese", s, i, "", "F", pending=True)
+                new += 1
+            elif any(norm(i) == norm(x) or norm(i)[:5] == norm(x)[:5] for x in c["i"]):
+                c["src"].add("F")
+                if len(c["src"]) >= 2:
+                    c["pending"] = False
+                conf += 1
+            else:
+                c.setdefault("fa", i)
+                alt += 1
+    for s, i in FARINA_CORREGGE.items():                 # Farina corregge la fonte libera
         c = d.get(norm(s))
-        if c is None:
-            add("logudorese-nuorese", s, i, "", "F", pending=True)
-            new += 1
-        elif any(norm(i) == norm(x) or norm(i)[:5] == norm(x)[:5] for x in c["i"]):
+        if c is not None:
+            c["i"] = [i]
             c["src"].add("F")
-            if len(c["src"]) >= 2:
-                c["pending"] = False
-            conf += 1
-        else:
-            c.setdefault("fa", i)             # significato alternativo: lo decide un revisore
-            alt += 1
-    print("Farina (verifica): %d coppie · %d confermano · %d nuove da verificare · %d significati alternativi"
-          % (len(far), conf, new, alt))
+            c["pending"] = False
+            c.pop("fa", None)
+            fix += 1
+    print("Farina (%s): %d voci · %d confermano · %d nuove da verificare · %d significati in più · %d corrette"
+          % ("colonne" if os.path.exists(FARINA_COLONNE) else "OCR grezzo", len(far), conf, new, alt, fix))
 
     return dicts
 

@@ -27,8 +27,10 @@ riportiamo definizioni, esempi o note. Lo usiamo solo come riferimento di
 verifica, per singole corrispondenze tra parole, cioè fatti:
 - se conferma una parola già presente nelle fonti libere, la parola riceve
   una fonte in più;
-- se riporta una parola assente dalle fonti libere, o un significato diverso,
-  la voce entra nell'app solo dopo la conferma di un madrelingua.
+- se dà un significato diverso, lo mostriamo accanto al nostro (una o due
+  parole, mai la definizione completa);
+- se riporta una parola assente dalle fonti libere, la voce entra nell'app
+  solo dopo la conferma di un madrelingua.
 
 ## Mappa
 Profilo costiero della Sardegna da Natural Earth 1:10m, pubblico dominio.
