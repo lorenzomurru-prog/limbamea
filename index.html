@@ -3369,7 +3369,10 @@ const TRA_PREFERITE = {
                           ateru: "atteru", atera: "attera", grazias: "grassias", praghere: "piachere",
                           petza: "petta", pee: "pede",
                           faghere: "fachere", faghet: "fachet", faghes: "faches", faghent: "fachent",
-                          faghimus: "fachimus", faghides: "fachides" },   // forme nuoresi di Farina
+                          faghimus: "fachimus", faghides: "fachides",
+                          "bìere": "buffare", bufare: "buffare", "bìdere": "biere",     // bere, vedere (a Nuoro biere = vedere)
+                          apo: "appo", "tèngio": "appo", curtzu: "curzu", neta: "netta",
+                          mandigadu: "manicau", mandigada: "manicada" },
 };
 function traKey(w) { return normJs(w).replace(/tz/g, "z"); }
 function buildTraIndex() {
@@ -3383,6 +3386,11 @@ function buildTraIndex() {
     if (!traVarToLsc.has(traKey(a))) traVarToLsc.set(traKey(a), da);   // e al contrario, per il sardo → italiano
   }
   for (const c of BOC[v] || []) {
+    // parole del corso nuorese: le forme che sceglie Apertium («domo», «gatu») diventano quelle di Farina
+    for (const x of c.da || []) {
+      traLscToVar.set(traKey(x), c.s);
+      if (!traVarToLsc.has(traKey(c.s))) traVarToLsc.set(traKey(c.s), x);
+    }
     if (!c.lsc) continue;
     traLscToVar.set(traKey(c.lsc), c.s);
     traVarToLsc.set(traKey(c.s), c.lsc);

@@ -19,13 +19,13 @@ dominio), con la grafia modernizzata solo dove l'OCR era guasto.
 
 # (titolo italiano, {varietà: titolo sardo}, [parole italiane])
 TEMI = [
-    ("La famiglia", {"logudorese-nuorese": "Sa famìlia", "campidanese": "Sa famìlia"},
+    ("La famiglia", {"logudorese-nuorese": "Sa famillia", "campidanese": "Sa famìlia"},
      ["padre", "madre", "figlio", "figlia", "fratello", "sorella", "nonno", "nonna", "zio", "zia",
       "cugino", "marito", "moglie", "sposo", "sposa", "bambino", "nipote", "suocero", "famiglia", "parente"]),
     ("Il corpo", {"logudorese-nuorese": "Su corpus", "campidanese": "Su corpus"},
      ["testa", "faccia", "occhio", "orecchio", "naso", "bocca", "dente", "lingua", "collo", "spalla",
       "braccio", "mano", "dito", "gamba", "piede", "cuore", "pelle", "capello", "schiena", "ginocchio", "pancia", "unghia"]),
-    ("La casa", {"logudorese-nuorese": "Sa domo", "campidanese": "Sa domu"},
+    ("La casa", {"logudorese-nuorese": "Sa dommo", "campidanese": "Sa domu"},
      ["casa", "porta", "finestra", "tetto", "muro", "cucina", "letto", "tavola", "sedia", "scala",
       "chiave", "fuoco", "camino", "stanza", "cortile", "pozzo", "forno", "pavimento", "candela", "lume"]),
     ("A tavola", {"logudorese-nuorese": "A mesa", "campidanese": "A mesa"},
@@ -34,7 +34,7 @@ TEMI = [
     ("Frutta e orto", {"logudorese-nuorese": "Fruta e ortu", "campidanese": "Fruta e ortu"},
      ["mela", "pera", "fico", "uva", "arancia", "limone", "ciliegia", "mandorla", "noce", "castagna",
       "pomodoro", "cipolla", "aglio", "fava", "cece", "lattuga", "cavolo", "carciofo", "oliva", "zucca"]),
-    ("Gli animali di casa", {"logudorese-nuorese": "Sos animales de domo", "campidanese": "Is animalis de domu"},
+    ("Gli animali di casa", {"logudorese-nuorese": "Sos animales de dommo", "campidanese": "Is animalis de domu"},
      ["cane", "gatto", "cavallo", "asino", "pecora", "capra", "maiale", "bue", "vacca", "gallina",
       "gallo", "agnello", "capretto", "coniglio", "topo", "vitello", "mulo", "montone"]),
     ("Gli animali selvatici", {"logudorese-nuorese": "Sos animales areste", "campidanese": "Is animalis aresti"},
@@ -79,7 +79,7 @@ TEMI = [
     ("Feste e tradizioni", {"logudorese-nuorese": "Festas e traditziones", "campidanese": "Festas e traditzionis"},
      ["ballo", "canto", "maschera", "carnevale", "natale", "pasqua", "processione", "santo", "musica", "fuoco",
       "dolce", "regalo", "nozze", "battesimo", "preghiera", "campana"]),
-    ("Scuola e parole", {"logudorese-nuorese": "Iscola e faeddos", "campidanese": "Scola e fueddus"},
+    ("Scuola e parole", {"logudorese-nuorese": "Iscola e faveddos", "campidanese": "Scola e fueddus"},
      ["libro", "penna", "lezione", "quaderno", "lettera", "parola", "lingua", "storia", "nome", "domanda",
       "risposta", "scrivere", "leggere", "imparare", "insegnare", "studiare"]),
     ("Il mare", {"logudorese-nuorese": "Su mare", "campidanese": "Su mari"},
@@ -88,7 +88,7 @@ TEMI = [
     ("La salute", {"logudorese-nuorese": "Sa salude", "campidanese": "Sa saludi"},
      ["malattia", "febbre", "medicina", "ospedale", "sangue", "ferita", "tosse", "salute", "malato", "guarire",
       "sudore", "sonno", "fame", "sete", "osso", "respiro"]),
-    ("In viaggio", {"logudorese-nuorese": "In biàgiu", "campidanese": "In biàxi"},
+    ("In viaggio", {"logudorese-nuorese": "In biazu", "campidanese": "In biàxi"},
      ["viaggio", "cammino", "treno", "valigia", "biglietto", "partenza", "arrivo", "lontano", "vicino", "sentiero",
       "confine", "straniero", "mappa", "ritorno", "nord", "sud"]),
 ]
@@ -140,7 +140,7 @@ DIALOGHI = [
         ("Nono, est a curzu. Duos minutos a pede.", "No, è vicino. Due minuti a piedi.")]),
     ("Sa festa", "La festa", "mask", [
         ("Benis a sa festa de su santu?", "Vieni alla festa del santo?"),
-        ("Eja, cherjo bìdere sos ballos.", "Sì, voglio vedere i balli."),
+        ("Eja, cherjo biere sos ballos.", "Sì, voglio vedere i balli."),
         ("Ballas tue puru?", "Balli anche tu?"),
         ("Nono, deo canto in sa cresia.", "No, io canto in chiesa.")]),
     ("A mesa", "A tavola", "bread", [
@@ -149,6 +149,42 @@ DIALOGHI = [
         ("E de buffare?", "E da bere?"),
         ("Abba e unu tassu de binu.", "Acqua e un bicchiere di vino.")]),
 ]
+
+# Parole del corso logudorese-nuorese nella forma che riporta Luigi Farina
+# (Bocabolariu sardu nugoresu-italianu), al posto di quella standard o
+# logudorese scelta in automatico dal dizionario. Solo i casi in cui Farina
+# dà una forma chiara; italiano → sardo nuorese.
+FARINA_CORSO = {
+    # famiglia e corpo
+    "zio": "ziu", "nipote": "nepòde", "occhio": "ocru", "orecchio": "oricra", "bocca": "bucca",
+    "braccio": "brazzu", "dito": "poddiche", "piede": "pede", "ginocchio": "brinucu",
+    # casa e tavola
+    "casa": "dommo", "porta": "janna", "cucina": "cuchina", "sedia": "cadìra", "camino": "fochile",
+    "stanza": "apposentu", "pozzo": "puzzu", "uovo": "obu", "farina": "poddine", "zucchero": "tuccaru",
+    "forchetta": "furchetta",
+    # frutta, orto, animali, natura
+    "fico": "ficu", "noce": "nuche", "pomodoro": "tamata", "cipolla": "chipudda", "lattuga": "lattuca",
+    "carciofo": "iscarzofa", "oliva": "uliba", "gatto": "gattu", "cavallo": "cabaddu", "capra": "crapa",
+    "vacca": "bacca", "coniglio": "cunillu", "aquila": "àbile", "pernice": "prediche", "riccio": "erittu",
+    "neve": "nibe", "fiume": "ribu", "albero": "arbore", "grotta": "grutta",
+    # tempo, mesi, numeri
+    "oggi": "oje", "inverno": "iberru", "autunno": "attonzu", "aprile": "aprile",
+    "settembre": "capidanne", "ottobre": "Santu Gabinu", "novembre": "Sant’Andria",
+    "quattro": "battor", "dieci": "deche", "mille": "mille",
+    # aggettivi e verbi
+    "freddo": "frittu", "ricco": "riccu", "stanco": "istraccu", "fare": "fachere", "vedere": "biere",
+    "mangiare": "manicare", "bere": "buffare", "parlare": "faveddare", "aprire": "apperrere",
+    # mestieri, paese, vestiti, campagna
+    "prete": "pride", "servo": "teraccu", "piazza": "pratta", "bottega": "butteca", "sindaco": "sindicu",
+    "città": "zittade", "giacca": "zanchetta", "cappello": "bonette", "berretto": "berritta",
+    "fazzoletto": "muccadore", "abito": "abbidu", "orzo": "orju", "sughero": "vorticu",
+    "raccolto": "incunza", "sacco": "saccu",
+    # sentimenti, feste, scuola, salute, viaggio
+    "paura": "pore", "rabbia": "rajolu", "pace": "pache", "invidia": "imbidia", "canto": "cantu",
+    "carnevale": "carrasecare", "processione": "prozzessione", "nozze": "cojubiu", "battesimo": "battizu",
+    "lezione": "lessione", "lettera": "littera", "parola": "faveddu", "medicina": "medichina",
+    "sete": "sìdiu", "fame": "gana", "valigia": "balliza", "lontano": "tesu", "sentiero": "andatta",
+}
 
 # In quale unità del Percorso compare ogni dialogo (titolo del dialogo → titolo del tema)
 DIALOGO_UNITA = {

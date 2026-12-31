@@ -356,7 +356,8 @@ FARINA_SOLO_PUBBLICHE = True
 FONTI_CORREGGE = {"mannai": "nonna", "fizastru": "figliastro"}
 
 FARINA_CORREGGE = {"muzère": "moglie", "balanzu": "guadagno, lucro", "tinu": "senno",
-                   "trucu": "collo", "fracu": "odore, profumo"}
+                   "trucu": "collo", "fracu": "odore, profumo",
+                   "biere": "vedere"}           # nel sardo standard bìere è «bere»; a Nuoro è «vedere»
 
 
 PORRU_POS = {"va": "verbo", "vn": "verbo", "vr": "verbo", "nm": "sostantivo m.", "nf": "sostantivo f.",
@@ -581,6 +582,8 @@ def finalize(d, theme_of):
             card["fa"] = c["fa"]
         if c.get("lsc"):
             card["lsc"] = c["lsc"]
+        if c.get("da"):
+            card["da"] = c["da"]
         # ordine nel mazzo: parole del corso, poi attestate da due fonti, poi
         # attestate in Spano (lessico tradizionale), poi le altre; a parità le
         # più corte (approssimano quelle d'uso comune)
@@ -591,11 +594,35 @@ def finalize(d, theme_of):
     return [c for _, c in cards]
 
 
+# voci di Apertium da NON sostituire con la forma del corso: altro genere o altra
+# parte del discorso (neta = nipote femmina → netta; batiare, bestire sono verbi)
+DA_ESCLUSE = {"neta", "batiare", "bestire"}
+
+
 def build_cursu(d, variety):
     """Unità tematiche: selezione e ordine nostri (tools/libera_contenuti.py),
     parole sarde cercate nel dizionario libero della varietà."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from libera_contenuti import TEMI
+    from libera_contenuti import TEMI, FARINA_CORSO
+    # logudorese-nuorese: dove Farina dà una forma nuorese chiara, il corso usa quella
+    forzate = {}
+    if variety == "logudorese-nuorese":
+        for ita, s in FARINA_CORSO.items():
+            k = norm(s)
+            c = d.get(k)
+            if c is None:
+                c = d[k] = {"s": s, "i": [], "c": "", "src": set(), "primary": True, "pending": False}
+            c["s"] = s
+            if not any(norm(x) == norm(ita) for x in c["i"]):
+                c["i"].insert(min(1, len(c["i"])), ita)
+            c["src"].add("F")
+            c["pending"] = False
+            forzate[norm(ita)] = c
+            # le voci di Apertium che hanno questo stesso significato principale
+            # (domo, gatu, bufare): il traduttore le sostituirà con la forma di Farina
+            c["da"] = sorted({o["s"] for o in d.values() if o is not c and "A" in o["src"]
+                              and o["i"] and norm(o["i"][0]) == norm(ita) and norm(o["s"]) != k
+                              and norm(o["s"]) not in DA_ESCLUSE})
     by_ita = collections.defaultdict(list)
     for c in d.values():
         if c.get("pending"):
@@ -607,12 +634,19 @@ def build_cursu(d, variety):
         words, seen = [], set()
         for ita in parole:
             cands = by_ita.get(norm(ita), [])
-            if not cands:
-                continue
-            best = sorted(cands, key=lambda c: (-len(c["src"]), not c.get("primary", True), len(c["s"])))[0]
+            if norm(ita) in forzate:
+                best = forzate[norm(ita)]
+                if norm(best["s"]) in seen:
+                    continue
+            else:
+                if not cands:
+                    continue
+                # a parità di fonti, prima le voci che Farina conferma
+                best = sorted(cands, key=lambda c: (-len(c["src"]), "F" not in c["src"],
+                                                    not c.get("primary", True), len(c["s"])))[0]
+                if norm(best["s"]) in seen or norm(best["s"]) == norm(ita) and len(cands) == 1 and len(best["src"]) < 2:
+                    continue
             k = norm(best["s"])
-            if k in seen or k == norm(ita) and len(cands) == 1 and len(best["src"]) < 2:
-                continue
             seen.add(k)
             words.append({"s": best["s"], "i": ita, "src": "".join(sorted(best["src"]))})
             theme_of.setdefault(k, titolo)
