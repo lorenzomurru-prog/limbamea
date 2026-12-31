@@ -197,30 +197,38 @@
   .units { display: flex; flex-direction: column; gap: 16px; }
   .unit.hl { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow); }
 
-  /* ---- mappa del Percorso ---- */
-  .map-wrap {
+  /* ---- avanzamento e piano di studio ---- */
+  .pg-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); padding: 18px 16px 12px; margin-bottom: 22px;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 22px;
   }
-  .map-wrap svg { height: min(64vh, 540px); width: auto; max-width: 100%; display: block; }
-  .map-island { fill: var(--accent-tint); stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 0.8; }
-  .map-route { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3.5 3.5; opacity: 0.35; }
-  .map-route.done { stroke-dasharray: none; opacity: 0.9; }
-  .map-node { cursor: pointer; }
-  .map-node circle { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.4; transition: transform 0.15s; }
-  .map-node text { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 5.4px; fill: var(--text-dim); text-anchor: middle; pointer-events: none; }
-  .map-node.done circle { fill: var(--accent); stroke: var(--accent); }
-  .map-node.done text { fill: var(--accent-ink); }
-  .map-node.locked circle { fill: var(--surface-2); stroke: var(--border); }
-  .map-node.locked text { fill: var(--text-mute); }
-  .map-node.next circle { stroke: var(--accent); stroke-width: 2; }
-  .map-node.next .halo { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: 0.6; animation: halo 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  .map-node.next text { fill: var(--accent); }
-  @keyframes halo { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.2); opacity: 0; } }
-  .map-node:hover circle { transform: scale(1.18); transform-box: fill-box; transform-origin: center; }
-  .map-cap { font-size: 0.82rem; color: var(--text-dim); text-align: center; }
-  .map-cap b { color: var(--text); font-weight: 600; }
+  .pg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .pg-head h3 { font-size: 1.05rem; margin: 0; }
+  .pg-pct { font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+  .pg-bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 10px 0 8px; }
+  .pg-bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.6s ease; min-width: 4px; }
+  .pg-sub { font-size: 0.85rem; color: var(--text-dim); margin: 0 0 14px; }
+  .pg-plan { margin: 0 0 4px; font-size: 0.95rem; }
+  .pg-hint { font-size: 0.82rem; color: var(--text-dim); margin: 8px 0 0; }
+  .pg-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .pg-card .btn.full { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .pg-card .btn .ico { width: 18px; height: 18px; }
+  .plan-card { max-width: 460px; }
+  .plan-opts { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .plan-opt {
+    text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; color: var(--text); font: inherit; cursor: pointer;
+  }
+  .plan-opt span { display: block; font-size: 0.8rem; color: var(--text-dim); margin-top: 3px; }
+  .plan-opt.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+  .plan-start { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; color: var(--text-dim); }
+  .plan-start select { font: inherit; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .plan-days { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow: auto; }
+  .plan-days li { border-left: 3px solid var(--accent-tint); padding-left: 12px; }
+  .plan-days li:first-child { border-left-color: var(--accent); }
+  .pd-date { font-weight: 600; font-size: 0.88rem; }
+  .pd-date::first-letter { text-transform: uppercase; }
+  .pd-items { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--text-dim); }
 
   /* ---- scelta della varietà sulla mappa (registrazione) ---- */
   .vmap { display: flex; gap: 14px; align-items: stretch; margin: 6px 0 14px; }
@@ -432,7 +440,6 @@
   .lesson-cell.dlg { border-style: dashed; color: var(--brand); }
   .lesson-cell.dlg .ico { width: 19px; height: 19px; }
   .lesson-cell.dlg.completed { background: var(--brand); border-color: var(--brand); border-style: solid; color: #fff; }
-  .map-node .dlg-dot { fill: var(--brand); stroke: var(--surface); stroke-width: 0.8; }
 
   /* ---- installazione ---- */
   .install-card { border-left: 4px solid var(--brand); background: linear-gradient(135deg, rgba(46,90,123,0.08), transparent); }
@@ -1450,7 +1457,6 @@
   <div class="hero">
     <div class="eyebrow" id="homeEyebrow">Sardo logudorese-nuorese · livello principiante</div>
     <h1>Impara il sardo, <em>una parola</em> al giorno.</h1>
-    <p id="homeHeroP">Lezioni brevi, dialoghi e un bocabolàriu di migliaia di parole, costruiti da fonti libere, il dizionario Apertium e i vocabolari di Giovanni Spano (1851) e Vincenzo Porru (1866), e verificati con il vocabolario nuorese di Luigi Farina.</p>
   </div>
 
   <div class="word-of-day" id="wordOfDay"></div>
@@ -1483,10 +1489,7 @@
   </button>
 
   <div class="section-label">Percorso</div>
-  <div class="map-wrap" id="mapWrap" style="display:none">
-    <svg id="cursuMap" viewBox="-6 -6 212 383" role="img" aria-label="Mappa del percorso sulla Sardegna"></svg>
-    <div class="map-cap" id="mapCap"></div>
-  </div>
+  <div class="pg-card" id="progressCard" style="display:none"></div>
   <div id="unitsContainer" class="units"></div>
   <button class="entry-card" id="allDialogsCard" onclick="showScreen('ambienti')" style="display:none;margin-top:16px">
     <div class="entry-emoji" data-ico="chat"></div>
@@ -1989,6 +1992,13 @@
   </div>
 </div>
 
+<div class="modal" id="planModal" hidden onclick="if (event.target === this) chiudiPiano()">
+  <div class="modal-card plan-card" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+    <h3 id="planTitle">Il tuo piano di studio</h3>
+    <div id="planBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="content.js"></script>
@@ -2018,7 +2028,6 @@ const DATA_DIR = LIBERA && !FONTE_FORZATA ? "data-libera/" : "data/";
 const SRC_NAMES = { A: "Apertium (GPL)", S: "Spano 1851", P: "Porru 1866", F: "Farina" };
 /* testi della versione libera: JSON puro fra i marcatori, letto anche da tools/export_libera.py */
 const TESTI_LIBERA = /*TESTI_LIBERA*/{
-  "homeHeroP": "Lezioni brevi, dialoghi e un bocabolàriu di migliaia di parole, costruiti da fonti libere, il dizionario Apertium e i vocabolari di Giovanni Spano (1851) e Vincenzo Porru (1866), e verificati con il vocabolario nuorese di Luigi Farina.",
   "ambHeroP": "Dialoghi scritti per Limba Mea in sardo standard. Per ora sono <strong>bozze</strong>: controllate con Apertium, entrano nella versione pubblica solo dopo l'ok di un madrelingua.",
   "aboutP": "Per imparare e ricordare il sardo. Dizionario: Apertium sardo-italiano (GPL-3.0), Vocabolario sardo-italiano di Giovanni Spano (1851) e Dizionariu sardu-italianu di Vincenzo Porru (1866), di pubblico dominio. Riferimento di verifica: Bocabolariu sardu nugoresu-italianu di Luigi Farina, che conferma le nostre parole e aggiunge parole e significati nuoresi (solo le corrispondenze tra parole, mai le definizioni). Unità tematiche, dialoghi e grafica sono scritti per Limba Mea.",
   "revIntroP": "Il dizionario viene da fonti libere, verificate con il vocabolario nuorese di Luigi Farina. Spano, Porru e Farina sono letti da scansioni: le voci con una sola fonte e i dialoghi sono da verificare; i significati di Farina si vedono già, ma puoi bocciarli. Se parli sardo, dì se ogni voce è giusta. I giudizi restano su questo dispositivo: <strong>esportali</strong> e mandali a chi cura l'app. Le voci giuste ricevono il badge «verificata»; quelle sbagliate spariscono (o usano la tua correzione).",
@@ -2061,94 +2070,6 @@ applyFonteTexts();
    usata per la mappa del Percorso e per la scelta della varietà.
    ============================================================ */
 const ISLAND_PATH = "M196.0 109.2 L200.0 113.4 L196.9 124.8 L192.4 134.9 L186.5 138.6 L176.3 154.6 L176.9 165.0 L179.7 172.9 L188.9 182.3 L183.6 201.3 L184.7 205.5 L187.2 205.5 L183.2 211.7 L183.1 216.1 L184.7 218.2 L181.5 227.2 L182.3 238.9 L179.3 249.1 L179.5 262.3 L176.6 272.4 L178.5 275.1 L173.5 295.0 L173.7 299.5 L177.3 304.1 L174.1 305.3 L169.4 313.2 L169.2 318.3 L170.9 321.0 L169.3 326.9 L164.1 330.7 L163.6 333.8 L161.0 329.3 L154.7 330.7 L136.9 315.8 L136.1 316.9 L127.9 314.7 L122.0 321.0 L118.5 319.9 L111.0 311.5 L104.0 309.2 L106.8 314.9 L111.8 315.2 L104.5 327.4 L104.6 333.9 L107.7 342.1 L105.4 350.7 L102.9 350.7 L85.0 368.9 L79.4 364.5 L79.4 367.7 L74.8 362.3 L68.9 360.4 L63.2 363.8 L61.2 366.8 L61.6 369.9 L59.9 371.0 L60.1 367.0 L55.1 365.6 L56.9 358.1 L55.5 355.4 L52.7 356.1 L50.3 341.2 L43.8 340.2 L45.4 337.1 L43.8 335.9 L41.2 337.5 L39.1 331.5 L36.4 331.7 L35.6 324.3 L33.7 322.6 L32.6 323.8 L31.3 318.9 L28.2 315.6 L35.3 303.3 L33.5 297.5 L29.3 294.3 L28.4 291.4 L32.0 283.9 L29.9 277.3 L38.9 260.8 L36.7 232.9 L39.6 233.2 L45.3 241.4 L51.0 241.5 L43.8 238.4 L48.6 228.9 L45.4 232.0 L49.0 225.1 L49.8 218.1 L46.0 210.9 L38.9 208.6 L35.6 210.9 L38.9 210.9 L35.6 217.3 L35.9 214.4 L30.8 208.8 L30.8 197.1 L32.3 191.9 L30.8 189.7 L28.8 190.1 L31.6 187.6 L39.6 185.7 L42.1 179.1 L38.9 170.1 L38.5 161.9 L40.4 150.1 L36.3 144.0 L29.8 140.9 L30.8 129.7 L29.1 122.8 L27.4 119.2 L23.4 116.3 L21.1 105.9 L18.6 103.2 L9.8 107.0 L7.3 105.9 L9.8 100.6 L7.0 99.8 L5.1 101.5 L3.3 108.1 L1.6 103.5 L0.8 98.6 L4.7 96.1 L7.5 88.4 L0.0 82.6 L9.6 59.0 L9.0 53.9 L5.3 51.7 L7.0 46.2 L9.0 44.4 L9.3 46.3 L11.3 46.4 L11.7 54.5 L17.0 61.4 L20.8 63.7 L45.7 67.4 L54.9 63.4 L59.9 56.6 L68.0 52.9 L74.5 54.0 L81.4 48.8 L89.1 38.1 L88.3 37.0 L93.2 34.9 L103.0 21.8 L115.1 19.1 L118.4 15.8 L119.1 17.0 L121.7 12.1 L122.6 3.1 L129.6 0.0 L134.0 4.0 L133.9 9.4 L135.2 10.5 L136.1 6.3 L136.1 10.5 L139.3 9.5 L141.7 11.6 L142.0 7.9 L148.2 12.7 L152.3 12.7 L150.6 15.8 L154.7 20.1 L154.7 26.4 L157.9 21.1 L156.3 18.9 L157.8 18.0 L162.4 18.9 L164.3 17.5 L164.4 20.1 L168.5 21.1 L168.8 25.6 L166.9 28.6 L166.0 26.4 L162.8 38.1 L165.2 38.1 L164.4 35.9 L166.5 34.9 L168.2 36.8 L167.7 39.2 L175.1 37.6 L180.6 40.2 L179.3 42.0 L173.7 40.2 L171.8 41.3 L169.3 48.6 L169.8 50.7 L161.9 51.9 L162.8 53.7 L166.0 52.9 L170.1 55.1 L178.2 52.9 L174.9 57.1 L179.8 59.8 L180.7 62.6 L183.1 61.4 L187.9 64.6 L182.8 67.0 L183.9 69.9 L180.1 71.6 L181.4 73.1 L181.5 71.3 L185.5 77.8 L190.3 90.0 L191.7 103.2 L194.7 105.3 L196.0 109.2 Z";
-const ISLAND_PTS = ISLAND_PATH.match(/[ML]([\d.]+ [\d.]+)/g).map(s => s.slice(1).split(" ").map(Number));
-
-/* intervalli interni dell'isola alla quota y (scanline sul poligono) */
-function islandSpans(y) {
-  const xs = [], n = ISLAND_PTS.length;
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = ISLAND_PTS[i], [x2, y2] = ISLAND_PTS[(i + 1) % n];
-    if ((y1 <= y && y < y2) || (y2 <= y && y < y1)) xs.push(x1 + (y - y1) * (x2 - x1) / (y2 - y1));
-  }
-  xs.sort((a, b) => a - b);
-  const out = [];
-  for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
-  return out;
-}
-
-/* N tappe da nord a sud lungo un sentiero sinuoso che resta dentro la costa */
-function routeNodes(N) {
-  const nodes = [], y0 = 16, y1 = 356;
-  for (let k = 0; k < N; k++) {
-    const y = y0 + (y1 - y0) * (N === 1 ? 0 : k / (N - 1));
-    const sp = islandSpans(y);
-    if (!sp.length) continue;
-    const [a, b] = sp.reduce((m, s) => (s[1] - s[0] > m[1] - m[0] ? s : m));
-    const w = b - a, pad = 11;
-    const amp = Math.max(0, (w - 2 * pad) / 2);
-    const x = (a + b) / 2 + Math.sin(k / 2.2) * Math.min(amp, 46);
-    nodes.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
-  }
-  return nodes;
-}
-function smoothPath(p) {
-  if (!p.length) return "";
-  let d = `M${p[0][0]} ${p[0][1]}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`;
-  }
-  return d;
-}
-
-function renderCursuMap(cursu, dmap) {
-  const wrap = document.getElementById("mapWrap"), svg = document.getElementById("cursuMap");
-  if (!wrap || !svg || !cursu || !cursu.length) { if (wrap) wrap.style.display = "none"; return; }
-  wrap.style.display = "flex";
-  const nodes = routeNodes(cursu.length);
-  const isAdmin = account && account.isAdmin;
-  let lastDone = -1, nextIdx = -1;
-  const status = cursu.map((lesson, i) => {
-    const chunks = lessonChunks(lesson);
-    const done = Array.from({ length: chunks }).filter((_, k) => state.completed[lessonKey(lesson.n, k)]).length;
-    return { done: done === chunks, partial: done > 0 && done < chunks };
-  });
-  status.forEach((s, i) => { if (s.done) lastDone = i; });
-  nextIdx = status.findIndex((s, i) => !s.done && (i === 0 || status[i - 1].done));
-  const doneNodes = nodes.slice(0, Math.max(0, lastDone + 2));
-  svg.innerHTML = `
-    <path class="map-island" d="${ISLAND_PATH}"/>
-    <path class="map-route" d="${smoothPath(nodes)}"/>
-    ${doneNodes.length > 1 ? `<path class="map-route done" d="${smoothPath(doneNodes)}"/>` : ""}
-    ${nodes.map(([x, y], i) => {
-      const st = status[i];
-      const locked = !isAdmin && !st.done && i !== nextIdx && !st.partial;
-      const cls = st.done ? "done" : (i === nextIdx ? "next" : (locked ? "locked" : ""));
-      return `<g class="map-node ${cls}" data-i="${i}" transform="translate(${x} ${y})">
-        ${i === nextIdx ? '<circle class="halo" r="7"/>' : ""}
-        <circle r="6.4"/>
-        <text y="2">${st.done ? "✓" : i + 1}</text>
-        ${dmap && dmap[cursu[i].n] ? '<circle class="dlg-dot" cx="5" cy="-5" r="2.1"/>' : ""}
-        <title>${escapeHtml(cursu[i].t)}</title></g>`;
-    }).join("")}`;
-  svg.querySelectorAll(".map-node").forEach(g => {
-    g.onclick = () => {
-      const i = +g.dataset.i;
-      const el = document.getElementById("unit-" + i);
-      if (!el) return;
-      document.querySelectorAll(".unit.hl").forEach(u => u.classList.remove("hl"));
-      el.classList.add("hl");
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    };
-  });
-  const cap = document.getElementById("mapCap");
-  const doneCount = status.filter(s => s.done).length;
-  if (cap) cap.innerHTML = nextIdx >= 0
-    ? `Tappa <b>${nextIdx + 1}</b> di ${cursu.length} · <b>${escapeHtml(cursu[nextIdx].t)}</b> · ${doneCount} completate`
-    : `Hai completato tutte le ${cursu.length} tappe. <b>Bravu meda!</b>`;
-}
 
 /* zone (indicative) delle quattro varietà, ritagliate sulla sagoma */
 const VARIETY_ZONES = {
@@ -3063,6 +2984,156 @@ function donate() {
   window.open(url, "_blank");
 }
 
+/* ---- Avanzamento e piano di studio giorno per giorno ---- */
+const PIANO_RITMI = [
+  { n: 1, nome: "Leggero", min: "circa 5 minuti al giorno" },
+  { n: 2, nome: "Regolare", min: "circa 10 minuti al giorno" },
+  { n: 4, nome: "Intenso", min: "circa 20 minuti al giorno" },
+];
+function oggiStr(d) {
+  d = d || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function dataLunga(d) { return d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }); }
+/* tutte le tappe del percorso in ordine: lezioni di parole, poi i dialoghi dell'unità */
+function percorsoItems(cursu, dmap) {
+  const out = [];
+  cursu.forEach((lesson, ui) => {
+    const chunks = lessonChunks(lesson);
+    for (let k = 0; k < chunks; k++)
+      out.push({ key: lessonKey(lesson.n, k), ui, t: lesson.t, label: chunks > 1 ? "lezione " + (k + 1) : "lezione", n: lesson.n, k });
+    (dmap[lesson.n] || []).forEach(({ ei, di, d, env }) =>
+      out.push({ key: envKey(env, di), ui, t: lesson.t, label: "dialogo «" + d.title + "»", ei, di }));
+  });
+  return out;
+}
+function vaiA(it) { if (it.ei != null) startDialogue(it.ei, it.di, "home"); else startLesson(it.n, it.k); }
+/* le tappe ancora da fare, nell'ordine del piano (dall'unità scelta in poi, poi le precedenti) */
+function pianoCoda(items) {
+  const s = (state.piano && state.piano.start) || 0;
+  const ord = items.filter(i => i.ui >= s).concat(items.filter(i => i.ui < s));
+  return ord.filter(i => !state.completed[i.key]);
+}
+function prossimaDelPiano(cursu, dmap) {
+  const c = pianoCoda(percorsoItems(cursu, dmap));
+  return c.length ? c[0].key : null;
+}
+/* giorno per giorno: oggi quante ne mancano per arrivare al ritmo, poi «ritmo» al giorno */
+function pianoGiorni(items) {
+  const per = state.piano.perDay, oggi = oggiStr();
+  const fatteOggi = items.filter(i => (state.doneAt || {})[i.key] === oggi).length;
+  const coda = pianoCoda(items);
+  const giorni = [];
+  let pos = 0, g = 0;
+  const primo = Math.max(0, per - fatteOggi);
+  if (primo === 0) g = 1;                        // per oggi è fatta: si riparte domani
+  while (pos < coda.length) {
+    const quante = g === 0 ? primo : per;
+    const d = new Date(); d.setDate(d.getDate() + g);
+    giorni.push({ data: d, oggi: g === 0, items: coda.slice(pos, pos + quante) });
+    pos += quante; g++;
+  }
+  return { giorni, fatteOggi, coda };
+}
+function renderProgresso(cursu, dmap) {
+  const card = document.getElementById("progressCard");
+  if (!card) return;
+  const items = percorsoItems(cursu, dmap);
+  if (!items.length) { card.style.display = "none"; return; }
+  const fatte = items.filter(i => state.completed[i.key]).length;
+  const unita = cursu.filter((_, ui) => items.filter(i => i.ui === ui).every(i => state.completed[i.key])).length;
+  const pct = Math.round(fatte / items.length * 100);
+  let piano = "";
+  if (!state.piano) {
+    piano = `<button class="btn full" onclick="apriPiano()">${ico("calendar")} Costruiscimi un piano di studio</button>
+      <p class="pg-hint">Tutte le unità sono aperte: puoi anche scegliere tu da dove cominciare.</p>`;
+  } else {
+    const { giorni, fatteOggi, coda } = pianoGiorni(items);
+    const per = state.piano.perDay;
+    if (!coda.length) {
+      piano = `<p class="pg-plan"><b>Hai finito tutto il percorso. Bravu meda!</b></p>`;
+    } else {
+      const fine = giorni[giorni.length - 1].data;
+      const oggiG = giorni[0].oggi ? giorni[0] : null;
+      const testo = oggiG
+        ? `<b>Oggi:</b> ${fatteOggi} di ${per} fatte · prossima: ${escapeHtml(oggiG.items[0].t)}, ${escapeHtml(oggiG.items[0].label)}`
+        : `<b>Per oggi hai finito!</b> Domani: ${escapeHtml(giorni[0].items[0].t)}, ${escapeHtml(giorni[0].items[0].label)}`;
+      piano = `<p class="pg-plan">${testo}</p>
+        <p class="pg-hint">Ritmo ${per === 1 ? "di 1 lezione" : "di " + per + " lezioni"} al giorno · finisci ${dataLunga(fine)} (${giorni.length} ${giorni.length === 1 ? "giorno" : "giorni"})</p>
+        <div class="pg-actions">
+          ${oggiG ? `<button class="btn" onclick="continuaPiano()">Continua</button>` : ""}
+          <button class="btn ghost" onclick="apriPiano(true)">Vedi il piano</button>
+        </div>`;
+    }
+  }
+  card.style.display = "block";
+  card.innerHTML = `
+    <div class="pg-head"><h3>Il tuo avanzamento</h3><span class="pg-pct mono">${pct}%</span></div>
+    <div class="pg-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+    <p class="pg-sub">${fatte} di ${items.length} tra lezioni e dialoghi · ${unita} di ${cursu.length} unità complete</p>
+    ${piano}`;
+}
+function itemsCorrenti() {
+  const cursu = CURSU[activeVariety()];
+  return cursu ? percorsoItems(cursu, dialoghiPerUnita(cursu)) : [];
+}
+function continuaPiano() {
+  const c = pianoCoda(itemsCorrenti());
+  if (c.length) vaiA(c[0]);
+}
+let pianoScelta = { perDay: 2, start: 0 };
+function apriPiano(vedi) {
+  const items = itemsCorrenti();
+  if (!items.length) return;
+  const body = document.getElementById("planBody");
+  const cursu = CURSU[activeVariety()];
+  if (vedi && state.piano) {
+    const { giorni } = pianoGiorni(items);
+    const mostra = giorni.slice(0, 7);
+    body.innerHTML = `
+      <ol class="plan-days">${mostra.map(g => `<li>
+        <div class="pd-date">${g.oggi ? "Oggi" : dataLunga(g.data)}</div>
+        <div class="pd-items">${g.items.map(i => `<span>${escapeHtml(i.t)} · ${escapeHtml(i.label)}</span>`).join("")}</div>
+      </li>`).join("")}</ol>
+      ${giorni.length > 7 ? `<p class="pg-hint">…e altri ${giorni.length - 7} giorni, fino a ${dataLunga(giorni[giorni.length - 1].data)}.</p>` : ""}
+      <p class="pg-hint">Se salti un giorno il piano si sposta da solo: riparti da dove eri rimasto.</p>
+      <div class="pg-actions">
+        <button class="btn" onclick="chiudiPiano()">Ok</button>
+        <button class="btn ghost" onclick="apriPiano(false)">Cambia ritmo</button>
+        <button class="btn ghost" onclick="togliPiano()">Togli il piano</button>
+      </div>`;
+  } else {
+    if (state.piano) pianoScelta = { ...state.piano };
+    const restano = items.filter(i => !state.completed[i.key]).length;
+    body.innerHTML = `
+      <p class="pg-hint" style="margin-top:0">Ti restano ${restano} tra lezioni e dialoghi. Quanto vuoi studiare ogni giorno?</p>
+      <div class="plan-opts">${PIANO_RITMI.map(r => {
+        const gg = Math.max(1, Math.ceil(restano / r.n));
+        const d = new Date(); d.setDate(d.getDate() + gg - 1);
+        return `<button class="plan-opt${pianoScelta.perDay === r.n ? " sel" : ""}" onclick="pianoScelta.perDay=${r.n};apriPiano(false)">
+          <b>${r.nome}</b> · ${r.n === 1 ? "1 lezione" : r.n + " lezioni"} al giorno
+          <span>${r.min} · finisci in ${gg} ${gg === 1 ? "giorno" : "giorni"}, ${dataLunga(d)}</span></button>`;
+      }).join("")}</div>
+      <label class="plan-start">Da dove cominci?
+        <select onchange="pianoScelta.start=+this.value">
+          ${cursu.map((l, ui) => `<option value="${ui}"${pianoScelta.start === ui ? " selected" : ""}>${ui === 0 ? "Dall'inizio · " : ""}Unità ${ui + 1} · ${escapeHtml(l.t)}</option>`).join("")}
+        </select>
+      </label>
+      <div class="pg-actions">
+        <button class="btn" onclick="salvaPiano()">${state.piano ? "Salva" : "Crea il piano"}</button>
+        <button class="btn ghost" onclick="chiudiPiano()">Annulla</button>
+      </div>`;
+  }
+  document.getElementById("planModal").hidden = false;
+}
+function salvaPiano() {
+  state.piano = { perDay: pianoScelta.perDay, start: pianoScelta.start, dal: oggiStr() };
+  saveState(); chiudiPiano(); renderHome();
+  showToast("Piano creato: " + (state.piano.perDay === 1 ? "1 lezione" : state.piano.perDay + " lezioni") + " al giorno");
+}
+function togliPiano() { delete state.piano; saveState(); chiudiPiano(); renderHome(); }
+function chiudiPiano() { document.getElementById("planModal").hidden = true; }
+
 function renderHome() {
   const eyebrow = document.getElementById("homeEyebrow");
   if (eyebrow) eyebrow.textContent = varietyLabel() + " · livello principiante";
@@ -3072,7 +3143,6 @@ function renderHome() {
   const container = document.getElementById("unitsContainer");
   container.innerHTML = "";
   const cursu = CURSU[activeVariety()];
-  const mw = document.getElementById("mapWrap"); if (mw) mw.style.display = "none";
   const vnote = document.getElementById("varietyNote");
   if (vnote) {
     const v = activeVariety();
@@ -3093,14 +3163,14 @@ function renderHome() {
     renderProverbs();
     return;
   }
-  let prevKey = null, nextMarked = false;
+  let nextMarked = false;
   if (AMBIENTES[activeVariety()] === undefined) loadAmbientes(activeVariety());
   const dmap = dialoghiPerUnita(cursu);
+  const prossima = prossimaDelPiano(cursu, dmap);     // la cella da evidenziare
   let nDialoghi = 0;
   cursu.forEach((lesson, unitIdx) => {
     const dl = dmap[lesson.n] || [];
     nDialoghi += dl.length;
-    let unitLocked = false;
     const chunks = lessonChunks(lesson);
     const completed = Array.from({length: chunks}).filter((_, k) => state.completed[lessonKey(lesson.n, k)]).length;
     const unitEl = document.createElement("div");
@@ -3121,24 +3191,22 @@ function renderHome() {
     for (let k = 0; k < chunks; k++) {
       const key = lessonKey(lesson.n, k);
       const isCompleted = !!state.completed[key];
-      const isLocked = prevKey && !state.completed[prevKey] && !(account && account.isAdmin);
+      // tutte le unità sono aperte: ognuno studia quella che preferisce
       const btn = document.createElement("button");
-      const isNext = !isCompleted && !isLocked && !nextMarked && !(account && account.isAdmin);
+      const isNext = !isCompleted && !nextMarked && key === prossima;
       if (isNext) nextMarked = true;
-      btn.className = "lesson-cell" + (isCompleted ? " completed" : isLocked ? " locked" : "") + (key === lastCompleted ? " just" : "") + (isNext ? " next" : "");
-      btn.disabled = !!isLocked;
+      btn.className = "lesson-cell" + (isCompleted ? " completed" : "") + (key === lastCompleted ? " just" : "") + (isNext ? " next" : "");
       btn.innerHTML = isCompleted ? ico("check") : String(k + 1).padStart(2, "0");
       btn.onclick = () => startLesson(lesson.n, k);
       lessonsEl.appendChild(btn);
-      if (k === 0) unitLocked = !!isLocked;
-      prevKey = key;
     }
     // i dialoghi dell'unità, dopo le lezioni di parole
     dl.forEach(({ ei, di, d, env }) => {
       const done = !!state.completed[envKey(env, di)];
       const b = document.createElement("button");
-      b.className = "lesson-cell dlg" + (done ? " completed" : unitLocked ? " locked" : "");
-      b.disabled = unitLocked;
+      const isNextD = !done && !nextMarked && envKey(env, di) === prossima;
+      if (isNextD) nextMarked = true;
+      b.className = "lesson-cell dlg" + (done ? " completed" : "") + (isNextD ? " next" : "");
       b.title = "Dialogo: " + d.title + (d.draft ? " (bozza)" : "");
       b.setAttribute("aria-label", b.title);
       b.innerHTML = done ? ico("check") : ico("chat");
@@ -3147,7 +3215,7 @@ function renderHome() {
     });
     container.appendChild(unitEl);
   });
-  renderCursuMap(cursu, dmap);
+  renderProgresso(cursu, dmap);
   const adc = document.getElementById("allDialogsCard");
   if (adc) { adc.style.display = nDialoghi ? "flex" : "none"; const c = adc.querySelector(".ad-count"); if (c) c.textContent = nDialoghi; }
   renderInstallCard();
@@ -4671,7 +4739,10 @@ function showLessonResults(passed) {
   const gainedXp = passed ? 10 + currentLesson.correct * 2 : 0;
   if (passed) {
     state.xp += gainedXp;
-    if (currentLesson.completeId) { state.completed[currentLesson.completeId] = true; lastCompleted = currentLesson.completeId; }
+    if (currentLesson.completeId) {
+      if (!state.completed[currentLesson.completeId]) (state.doneAt = state.doneAt || {})[currentLesson.completeId] = oggiStr();
+      state.completed[currentLesson.completeId] = true; lastCompleted = currentLesson.completeId;
+    }
     const today = new Date().toDateString();
     if (state.lastPlayed !== today) {
       state.streak += 1;
