@@ -3363,7 +3363,8 @@ async function traCopy() {
    Chiavi senza accenti e con tz = z, così «fitzu» e «fizu» sono la stessa parola. */
 let traLscToVar = new Map(), traVarToLsc = new Map();
 const TRA_PREFERITE = {
-  "logudorese-nuorese": { mannoi: "jaju", mannai: "jaja" },   // nonno, nonna (Farina: jaju, jaja)
+  "logudorese-nuorese": { mannoi: "jaju", mannai: "jaja",      // nonno, nonna (Farina: jaju, jaja)
+                          chergio: "cherjo" },                  // voglio (Farina: «no nde cherjo»)
 };
 function traKey(w) { return normJs(w).replace(/tz/g, "z"); }
 function buildTraIndex() {

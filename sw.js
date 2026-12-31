@@ -1,6 +1,6 @@
 /* Limba — service worker (funziona offline dopo il primo caricamento).
    NB: i font di Google (esterni) non si cachano: offline si usano i font di sistema. */
-const CACHE = "limba-libera-ab6fb14c2a";
+const CACHE = "limba-libera-5ead27aec7";
 const ASSETS = ["./", "./index.html", "./content.js", "./icon.svg", "./manifest.webmanifest", "./privacy.html", "./fonts/fonts.css",
   "./fonts/inter-latin.woff2", "./fonts/montserrat-latin.woff2", "./fonts/playfair-display-latin.woff2", "./fonts/playfair-display-latin-italic.woff2", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/avatar/muflone.webp", "./icons/avatar/ainu.webp", "./icons/avatar/cuaddu.webp", "./icons/avatar/mangone.webp",

@@ -140,7 +140,7 @@ DIALOGHI = [
         ("Nono, est a curzu. Duos minutos a pee.", "No, è vicino. Due minuti a piedi.")]),
     ("Sa festa", "La festa", "mask", [
         ("Benis a sa festa de su santu?", "Vieni alla festa del santo?"),
-        ("Eja, chèrgio bìdere sos ballos.", "Sì, voglio vedere i balli."),
+        ("Eja, cherjo bìdere sos ballos.", "Sì, voglio vedere i balli."),
         ("Ballas tue puru?", "Balli anche tu?"),
         ("Nono, deo canto in sa cresia.", "No, io canto in chiesa.")]),
     ("A mesa", "A tavola", "bread", [
