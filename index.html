@@ -3217,14 +3217,21 @@ async function traduci() {
   box.hidden = false;
   note.textContent = "";
   const pair = traDir === "it-sa" ? "ita|srd" : "srd|ita";
-  const key = pair + "\n" + q;
+  // il bocabolàriu serve per adattare il sardo: se non è ancora arrivato, lo si aspetta un attimo
+  const v = activeVariety();
+  loadBocabolariu(v);
+  for (let i = 0; i < 30 && !BOC[v]; i++) await new Promise(r => setTimeout(r, 100));
+  if (BOC[v]) buildTraIndex();
+  // sardo → italiano: le forme della varietà diventano standard, che Apertium conosce
+  const verso = traDir === "sa-it" ? traSostituisci(q, traVarToLsc) : { out: q, fatti: [] };
+  const key = pair + "\n" + verso.out;
   const seq = ++traSeq;
   let out = traCache.get(key);
   if (!out) {
     txt.className = "tra-out-text loading";
     txt.textContent = "Traduco…";
     try {
-      const body = new URLSearchParams({ langpair: pair, q });   // POST: il testo non finisce nell'indirizzo
+      const body = new URLSearchParams({ langpair: pair, q: verso.out });   // POST: il testo non finisce nell'indirizzo
       const r = await fetch("https://apertium.org/apy/translate", { method: "POST", body });
       const j = await r.json();
       out = j && j.responseData && j.responseData.translatedText;
@@ -3243,11 +3250,36 @@ async function traduci() {
   }
   if (seq !== traSeq) return;                         // nel frattempo il testo è cambiato
   txt.className = "tra-out-text";
+  // italiano → sardo: dalle forme standard di Apertium a quelle della varietà (fìgiu → fizu)
+  let adattate = [];
+  if (traDir === "it-sa") {
+    const r = traSostituisci(out.replace(/[*#@](?=[^\s])/g, m => m + "\u0000"), traLscToVar);
+    out = r.out.replace(/\u0000/g, "");
+    adattate = r.fatti;
+  }
   // Apertium segna con * le parole che non conosce (con # e @ altri errori)
   const unk = out.match(/[*#@][^\s.,;:!?()«»"]+/g) || [];
   txt.dataset.plain = out.replace(/[*#@](?=[^\s])/g, "");
   txt.innerHTML = escapeHtml(out).replace(/[*#@]([^\s.,;:!?()«»"]+)/g, '<span class="tra-unk" title="Parola non riconosciuta: resta com\'è">$1</span>');
-  note.textContent = unk.length ? "Le parole sottolineate non sono nel dizionario del traduttore e sono rimaste come le hai scritte." : "";
+  const avvisi = [];
+  if (adattate.length) avvisi.push("Adattato al " + ((VARIETY_ZONES[activeVariety()] || {}).name || "sardo della tua varietà").toLowerCase() + ": " +
+    [...new Map(adattate.map(([a, b]) => [a.toLowerCase(), b.toLowerCase()])).entries()].map(([a, b]) => a + " → " + b).join(", ") + " (Farina).");
+  if (unk.length) avvisi.push("Le parole sottolineate non sono nel dizionario del traduttore e sono rimaste come le hai scritte.");
+  note.textContent = avvisi.join(" ");
+}
+function traSostituisci(text, map) {
+  const fatti = [];
+  const out = text.replace(/[A-Za-zÀ-ÿ']+/g, w => {
+    const k = traKey(w);
+    let r = map.get(k);
+    if (!r && /os$/.test(k) && map.get(k.slice(0, -2) + "u")) r = map.get(k.slice(0, -2) + "u").replace(/u$/, "os");   // fìgios → fizos
+    if (!r && /s$/.test(k) && map.get(k.slice(0, -1))) r = map.get(k.slice(0, -1)) + "s";                            // castàngias → castanzas
+    if (!r) return w;
+    const nuovo = w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
+    fatti.push([w, nuovo]);
+    return nuovo;
+  });
+  return { out, fatti };
 }
 function traSpeak() { const t = document.getElementById("traOutText").dataset.plain; if (t) speak(t); }
 async function traCopy() {
@@ -3255,14 +3287,27 @@ async function traCopy() {
   if (!t) return;
   try { await navigator.clipboard.writeText(t); showToast("Traduzione copiata."); } catch (e) { showToast("Non riesco a copiare: tieni premuto sul testo."); }
 }
+/* Apertium scrive in sardo standard (LSC): fìgiu, mugere. Le voci del bocabolàriu
+   che hanno «lsc» dicono come si scrive la stessa parola nella varietà (fizu, muzère).
+   Chiavi senza accenti e con tz = z, così «fitzu» e «fizu» sono la stessa parola. */
+let traLscToVar = new Map(), traVarToLsc = new Map();
+function traKey(w) { return normJs(w).replace(/tz/g, "z"); }
 function buildTraIndex() {
   const v = activeVariety();
   if (traIndexFor === v && traBySard) return;
   traBySard = new Map(); traByIta = new Map();
+  traLscToVar = new Map(); traVarToLsc = new Map();
+  for (const c of BOC[v] || []) {
+    if (!c.lsc) continue;
+    traLscToVar.set(traKey(c.lsc), c.s);
+    traVarToLsc.set(traKey(c.s), c.lsc);
+  }
   const add = (m, k, c) => { if (!k) return; const a = m.get(k); if (a) { if (a.length < 6) a.push(c); } else m.set(k, [c]); };
   for (const c of BOC[v] || []) {
     if (c.pending && !canReview()) continue;
     add(traBySard, normJs(c.s), c);
+    if (normJs(c.s).includes("z")) add(traBySard, traKey(c.s), c);   // «fitzu» trova «fizu»
+    if (c.lsc) add(traBySard, normJs(c.lsc), c);                        // «fìgiu» trova «fizu»
     (c.v || []).forEach(x => add(traBySard, normJs(x), c));
     String(c.i).split(/,\s*/).forEach(g => add(traByIta, normJs(g.trim()), c));
   }
@@ -3285,7 +3330,7 @@ function renderTraDict(q) {
   const idx = traDir === "it-sa" ? traByIta : traBySard;
   const rows = [], seen = new Set();
   for (const w of words) {
-    const hits = (idx.get(normJs(w)) || []).slice().sort((a, b) => (b.src || "").length - (a.src || "").length);
+    const hits = (idx.get(normJs(w)) || idx.get(traKey(w)) || []).slice().sort((a, b) => (b.src || "").length - (a.src || "").length);
     for (const c of hits.slice(0, 2)) {
       if (seen.has(c.s)) continue;
       seen.add(c.s);
@@ -3529,6 +3574,7 @@ function cardHtml(c) {
   if (c.t) chips.push(`<span class="dc-chip tema">${escapeHtml(c.t)}</span>`);
   const vars = c.v && c.v.length
     ? `<div class="dc-var"><b>Si narat fintzas:</b> ${c.v.map(escapeHtml).join(", ")}</div>` : "";
+  const lsc = c.lsc ? `<div class="dc-var"><b>In sardo standard (LSC):</b> ${escapeHtml(c.lsc)}</div>` : "";
   const etym = c.e ? `<div class="dc-etym">${escapeHtml(c.e)}</div>` : "";
   const ex = c.x && c.x.length ? `
     <div class="dc-ex">
@@ -3557,7 +3603,7 @@ function cardHtml(c) {
       </div>
       <div class="dc-word">${escapeHtml(c.s)}</div>
       <div class="dc-ita">${escapeHtml(cardMeaning(c))} ${verifiedBadge("word", c.s, true)}</div>
-      ${vars}${etym}${ex}${foreign}${srcLine}
+      ${vars}${lsc}${etym}${ex}${foreign}${srcLine}
     </div>`;
 }
 

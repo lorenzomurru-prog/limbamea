@@ -240,7 +240,19 @@ def parse_farina(ita_lemmas):
 
 FARINA_COLONNE = os.path.join(ROOT, "_farina_colonne.txt")   # da tools/farina_colonne.js
 FARINA_SA_IT = range(1, 156)          # pagine sardo → italiano; poi italiano → sardo fino a 707
+FARINA_GRAFIA = {}                    # forma senza accenti → come la scrive Farina
 ITA_WORD = re.compile(r"^[a-zàèéìòóù'’ ]{3,30}$")
+
+
+def forme(w):
+    """«fiza-u» → [fiza, fizu]; «figlia-io» → [figlia, figlio]; «apiolau-ada» → [apiolau, apiolada]."""
+    if "-" not in w:
+        return [w]
+    base, suf = w.split("-", 1)
+    suf = suf.split("-")[0]
+    if not base or not (1 <= len(suf) <= 3) or len(base) <= len(suf):
+        return [base] if base else []
+    return [base, base[:-len(suf)] + suf]
 
 
 def farina_pagine():
@@ -267,13 +279,15 @@ def parse_farina_colonne():
     corrispondenze usate solo come seconda conferma."""
     pages = farina_pagine()
     sa_it = {}
+    FARINA_GRAFIA.clear()
     for n in FARINA_SA_IT:
         for col in pages.get(n, []):
             for line in col.split("\n"):
-                m = re.match(r"^([a-zàèéìòóùí’']{2,18}),?\s+((?:\([^)]*\)\s*)*)(.*)$", line)
+                m = re.match(r"^([a-zàèéìòóùí’']{2,18}(?:-[a-zàèéìòóù]{1,3})?),?\s+((?:\([^)]*\)\s*)*)(.*)$", line)
                 if not m:
                     continue
-                head, rest = m.group(1), m.group(3).strip()
+                heads, rest = forme(m.group(1)), m.group(3).strip()
+                head = heads[0]
                 if rest.startswith("id."):
                     after = rest[3:].lstrip()
                     if after.startswith("-o") and head.endswith("u"):
@@ -287,7 +301,7 @@ def parse_farina_colonne():
                 else:
                     first = re.split(r"[;.(]", rest, 1)[0]
                     gl = []
-                    for g in first.split(","):
+                    for g in [x for g0 in first.split(",") for x in forme(g0.strip())]:
                         g = re.split(r"\s(?:ecc|pure|o|opp|anche|come|cioè|detto|specie)\b", g.strip())[0].strip()
                         g = re.sub(r"^(?:il|lo|la|i|gli|le|un|una|uno)\s+", "", g)
                         g = re.sub(r"^(?:o|opp|pure)\s+\S+\s+", "", g)          # «o marmuru marmo» → «marmo»
@@ -298,22 +312,25 @@ def parse_farina_colonne():
                             gl.append(g)
                     gl = gl[:3]
                 if gl:
-                    sa_it.setdefault(head.lower(), gl)
+                    for h in heads:
+                        sa_it.setdefault(h.lower(), gl)
     it_sa = collections.defaultdict(set)
     for n in sorted(pages):
         if n in FARINA_SA_IT:
             continue
         for col in pages[n]:
             for line in col.split("\n"):
-                m = re.match(r"^([a-zàèéìòóù]{3,20})(?:-[a-zàèéìòóù]+)*\s+(.*)$", line)
+                m = re.match(r"^([a-zàèéìòóù]{3,20}(?:-[a-zàèéìòóù]{1,3})?)(?:-[a-zàèéìòóù]+)*\s+(.*)$", line)
                 if not m:
                     continue
-                ita = m.group(1)
+                itas = forme(m.group(1))
                 body = re.sub(r"\([^)]*\)", "", m.group(2))
                 for tok in re.split(r"[;,.]", body)[:6]:
-                    tok = tok.strip().split("-")[0]
-                    if re.match(r"^[a-zàèéìòóù]{3,18}$", tok) and tok != "id":
-                        it_sa[norm(tok)].add(ita)
+                    tok = tok.strip().split()[0] if tok.strip() else ""
+                    for f in forme(tok):
+                        if re.match(r"^[a-zàèéìòóù]{3,18}$", f) and f != "id":
+                            it_sa[norm(f)].update(itas)
+                            FARINA_GRAFIA.setdefault(norm(f), f)
     return sa_it, it_sa
 
 
@@ -464,6 +481,10 @@ def build_dictionaries():
             else:
                 c.setdefault("fa", i)
                 alt += 1
+    if os.path.exists(FARINA_COLONNE):
+        varianti = nuorese_da_lsc(d, sa_it, it_sa, same)
+        print("Forme nuoresi al posto di quelle standard (LSC): %d (es. %s)"
+              % (len(varianti), ", ".join("%s→%s" % x for x in varianti[:6])))
     for s, i in FARINA_CORREGGE.items():                 # Farina corregge la fonte libera
         c = d.get(norm(s))
         if c is not None:
@@ -477,6 +498,48 @@ def build_dictionaries():
              "pubblicate" if FARINA_SOLO_PUBBLICHE else "da verificare", alt, fix))
 
     return dicts
+
+
+def lsc_candidati(s):
+    """Forme nuoresi possibili di una parola del sardo standard: la LSC scrive
+    con g dolce (fìgiu, mugere) ciò che in logudorese-nuorese è z (fizu, muzère)."""
+    out = set()
+    for a, b in ((r"gi(?=[aeiou])", "z"), (r"g(?=[ei])", "z"), (r"gi(?=[aeiou])", "tz"), (r"g(?=[ei])", "tz")):
+        w = re.sub(a, b, s)
+        if w != s:
+            out.add(w)
+    return out
+
+
+def nuorese_da_lsc(d, sa_it, it_sa, same):
+    """Le voci di Apertium in sardo standard prendono la grafia nuorese quando
+    Farina la attesta con lo stesso significato; la forma LSC resta in «lsc»
+    (serve al traduttore per adattare il testo di Apertium)."""
+    fatti = []
+    for k in list(d):
+        c = d.get(k)
+        if c is None or "A" not in c["src"] or k in sa_it or k in it_sa:
+            continue
+        for w in sorted(lsc_candidati(k)):
+            glosse = list(sa_it.get(w, [])) + list(it_sa.get(w, ()))
+            if not glosse or not any(same(g, x) for g in glosse for x in c["i"]):
+                continue
+            grafia = FARINA_GRAFIA.get(w) or next((h for h in sa_it if norm(h) == w), w)
+            t = d.get(w)
+            if t is None:
+                t = {"s": grafia, "i": [], "c": c["c"], "src": set(), "primary": c.get("primary", True), "pending": False}
+                d[w] = t
+            t["s"] = grafia
+            t["i"] = c["i"] + [x for x in t["i"] if not any(same(x, y) for y in c["i"])]
+            t["src"] |= c["src"] | {"F"}
+            t["pending"] = False
+            t["c"] = t["c"] or c["c"]
+            t["lsc"] = c["s"]
+            t.pop("fa", None)
+            del d[k]
+            fatti.append((c["s"], grafia))
+            break
+    return fatti
 
 
 def finalize(d, theme_of):
@@ -495,6 +558,8 @@ def finalize(d, theme_of):
             card["pending"] = 1
         if c.get("fa"):
             card["fa"] = c["fa"]
+        if c.get("lsc"):
+            card["lsc"] = c["lsc"]
         # ordine nel mazzo: parole del corso, poi attestate da due fonti, poi
         # attestate in Spano (lessico tradizionale), poi le altre; a parità le
         # più corte (approssimano quelle d'uso comune)
