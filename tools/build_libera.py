@@ -527,10 +527,15 @@ def lsc_candidati(s):
     con g dolce (fìgiu, mugere) ciò che in logudorese-nuorese è z (fizu, muzère)."""
     out = set()
     for a, b in ((r"gi(?=[aeiou])", "z"), (r"g(?=[ei])", "z"), (r"gi(?=[aeiou])", "tz"), (r"g(?=[ei])", "tz"),
-                 (r"^gi(?=[aeiou])", "j")):                      # giaju → jaju
+                 (r"^gi(?=[aeiou])", "j"),                       # giaju → jaju
+                 (r"(?<=[aeiouàèìòù])gh(?=[eièì])", "ch"),       # berbeghe → berbeche
+                 (r"(?<=[aeiouàèìòù])g(?=[aouàòù])", "c")):      # mandigare → manicare
         w = re.sub(a, b, s)
         if w != s:
             out.add(w)
+            w2 = re.sub(r"(?<=[aeiouàèìòù])gh(?=[eièì])", "ch", re.sub(r"(?<=[aeiouàèìòù])g(?=[aouàòù])", "c", w))
+            if w2 != w:
+                out.add(w2)                                 # muzere-type + g→c insieme
     return out
 
 

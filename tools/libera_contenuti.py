@@ -161,7 +161,7 @@ FARINA_CORSO = {
     # casa e tavola
     "casa": "dommo", "porta": "janna", "cucina": "cuchina", "sedia": "cadìra", "camino": "fochile",
     "stanza": "apposentu", "pozzo": "puzzu", "uovo": "obu", "farina": "poddine", "zucchero": "tuccaru",
-    "forchetta": "furchetta",
+    "forchetta": "furchetta", "piatto": "prattu",
     # frutta, orto, animali, natura
     "fico": "ficu", "noce": "nuche", "pomodoro": "tamata", "cipolla": "chipudda", "lattuga": "lattuca",
     "carciofo": "iscarzofa", "oliva": "uliba", "gatto": "gattu", "cavallo": "cabaddu", "capra": "crapa",
@@ -181,7 +181,7 @@ FARINA_CORSO = {
     "fazzoletto": "muccadore", "abito": "abbidu", "orzo": "orju", "sughero": "vorticu",
     "raccolto": "incunza", "sacco": "saccu",
     # sentimenti, feste, scuola, salute, viaggio
-    "paura": "pore", "rabbia": "rajolu", "pace": "pache", "invidia": "imbidia", "canto": "cantu",
+    "amore": "amore", "paura": "pore", "rabbia": "rajolu", "pace": "pache", "invidia": "imbidia", "canto": "cantu",
     "carnevale": "carrasecare", "processione": "prozzessione", "nozze": "cojubiu", "battesimo": "battizu",
     "lezione": "lessione", "lettera": "littera", "parola": "faveddu", "medicina": "medichina",
     "sete": "sìdiu", "fame": "gana", "valigia": "balliza", "lontano": "tesu", "sentiero": "andatta",

@@ -3285,7 +3285,7 @@ async function traduci() {
   const q = document.getElementById("traInput").value.trim();
   // Apertium legge «Come stai» senza «?» come un paragone («comente a istas»):
   // se la frase comincia come una domanda, la si manda con il punto interrogativo
-  const DOMANDA = /^(come|cosa|che|chi|dove|quando|perch[eé]|quanto|quanta|quanti|quante|quale|quali|comente|ite|itte|chie|ue|cando|proite|proitte|cantu)\b/i;
+  const DOMANDA = /(?:^|[,;:]\s*)(come|cosa|che|chi|dove|quando|perch[eé]|quanto|quanta|quanti|quante|quale|quali|comente|ite|itte|chie|ue|cando|proite|proitte|cantu)\b/i;
   const aggiungiPunto = DOMANDA.test(q) && !/[?!.]$/.test(q);
   const box = document.getElementById("traOut"), txt = document.getElementById("traOutText"), note = document.getElementById("traNote");
   renderTraDict(q);
@@ -3299,7 +3299,8 @@ async function traduci() {
   for (let i = 0; i < 30 && !BOC[v]; i++) await new Promise(r => setTimeout(r, 100));
   if (BOC[v]) buildTraIndex();
   // sardo → italiano: le forme della varietà diventano standard, che Apertium conosce
-  const q2 = aggiungiPunto ? q + "?" : q;
+  let q2 = aggiungiPunto ? q + "?" : q;
+  if (traDir === "it-sa") q2 = traPreparaItaliano(q2);
   const verso = traDir === "sa-it" ? traSostituisci(q2, traVarToLsc) : { out: q2, fatti: [] };
   const key = pair + "\n" + verso.out;
   const seq = ++traSeq;
@@ -3327,6 +3328,8 @@ async function traduci() {
   }
   if (seq !== traSeq) return;                         // nel frattempo il testo è cambiato
   txt.className = "tra-out-text";
+  if (traDir === "it-sa") out = out.replace(/\b(comente) a (ti|mi|si|nos|bos|lu|la|li|l')\b/gi, "$1 $2");
+  if (aggiungiPunto) out = out.replace(/\?\s*$/, "");          // il «?» l'avevamo messo noi
   // italiano → sardo: dalle forme standard di Apertium a quelle della varietà (fìgiu → fizu)
   let adattate = [];
   if (traDir === "it-sa") {
@@ -3344,11 +3347,25 @@ async function traduci() {
   if (unk.length) avvisi.push("Le parole sottolineate non sono nel dizionario del traduttore e sono rimaste come le hai scritte.");
   note.textContent = avvisi.join(" ");
 }
+/* piccoli aiuti ad Apertium, che altrimenti sbaglia frasi molto comuni */
+function traPreparaItaliano(t) {
+  return t
+    .replace(/\bbuona(sera|notte)\b/gi, (m, x) => m.slice(0, 5) + " " + x)        // non le conosce attaccate
+    .replace(/\bun po\b(?!')/gi, "un po'")
+    // «Sono di Nuoro»: Apertium sceglie «loro sono» (sunt); con «io» sceglie «so»
+    .replace(/(^|[.!?]\s+)(sono)(\s+(?:di|a|in|da|qui|qua|lì|li|nato|nata|molto|tanto|felice|contento|contenta)\b)/gi,
+             (m, p, s, r) => p + (s[0] === "S" ? "Io sono" : "io sono") + r);
+}
 function traSostituisci(text, map) {
   const fatti = [];
-  const out = text.replace(/[A-Za-zÀ-ÿ']+/g, w => {
+  const versoVar = map === traLscToVar;
+  const out = text.replace(/[A-Za-zÀ-ÿ]+/g, w => {            // «s'amigu»: l'apostrofo separa le parole
     const k = traKey(w);
     let r = map.get(k);
+    if (!r) for (const [std, nuo, inverso] of traRadici) {          // faeddas → faveddas
+      if (versoVar && k.startsWith(std)) { r = nuo + w.toLowerCase().slice(std.length); break; }
+      if (!versoVar && inverso && k.startsWith(nuo)) { r = std + w.toLowerCase().slice(nuo.length); break; }
+    }
     if (!r && /os$/.test(k) && map.get(k.slice(0, -2) + "u")) r = map.get(k.slice(0, -2) + "u").replace(/u$/, "os");   // fìgios → fizos
     if (!r && /s$/.test(k) && map.get(k.slice(0, -1))) {                                                            // castàngias → castanzas
       const base = map.get(k.slice(0, -1));
@@ -3370,7 +3387,16 @@ async function traCopy() {
 /* Apertium scrive in sardo standard (LSC): fìgiu, mugere. Le voci del bocabolàriu
    che hanno «lsc» dicono come si scrive la stessa parola nella varietà (fizu, muzère).
    Chiavi senza accenti e con tz = z, così «fitzu» e «fizu» sono la stessa parola. */
-let traLscToVar = new Map(), traVarToLsc = new Map();
+let traLscToVar = new Map(), traVarToLsc = new Map(), traRadici = [];
+/* solo italiano → sardo: «tenes» diventa «as», ma «as» letto in sardo resta «as» */
+const TRA_SOLO_USCITA = {
+  "logudorese-nuorese": { tenes: "as", tenet: "at", tenimus: "amus", tenides: "azes", tenent: "ant" },
+};
+/* radici verbali: tutte le forme di faeddare, pràghere, coghinare… (Farina) */
+const TRA_RADICI = {
+  "logudorese-nuorese": [["faedd", "favedd", true], ["pragh", "piach", true], ["coghin", "cuchin", true],
+                         ["fagh", "fach", true], ["mandig", "manic", false]],   // true: vale anche al contrario
+};
 const TRA_PREFERITE = {
   "logudorese-nuorese": { mannoi: "jaju", mannai: "jaja",      // nonno, nonna (Farina: jaju, jaja)
                           chergio: "cherjo",                    // voglio (Farina: «no nde cherjo»)
@@ -3379,9 +3405,9 @@ const TRA_PREFERITE = {
                           petza: "petta", pee: "pede",
                           faghere: "fachere", faghet: "fachet", faghes: "faches", faghent: "fachent",
                           faghimus: "fachimus", faghides: "fachides",
-                          "bìere": "buffare", bufare: "buffare", "bìdere": "biere",     // bere, vedere (a Nuoro biere = vedere)
+                          "bìere": "biere", bufare: "buffare", "bìdere": "biere",     // bere, vedere (a Nuoro biere = vedere)
                           apo: "appo", "tèngio": "appo", curtzu: "curzu", neta: "netta",
-                          mandigadu: "manicau", mandigada: "manicada" },
+                          mandigadu: "manicau", mandigada: "manicada", "crèsia": "cresia" },
 };
 function traKey(w) { return normJs(w).replace(/tz/g, "z"); }
 function buildTraIndex() {
@@ -3389,6 +3415,8 @@ function buildTraIndex() {
   if (traIndexFor === v && traBySard) return;
   traBySard = new Map(); traByIta = new Map();
   traLscToVar = new Map(); traVarToLsc = new Map();
+  traRadici = TRA_RADICI[v] || [];
+  for (const [da, a] of Object.entries(TRA_SOLO_USCITA[v] || {})) traLscToVar.set(traKey(da), a);
   // sinonimi che Apertium sceglie ma che nella varietà si dicono in un altro modo
   for (const [da, a] of Object.entries(TRA_PREFERITE[v] || {})) {
     traLscToVar.set(traKey(da), a);
