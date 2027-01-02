@@ -168,11 +168,12 @@ FARINA_CORSO = {
     "vacca": "bacca", "coniglio": "cunillu", "aquila": "àbile", "pernice": "prediche", "riccio": "erittu",
     "neve": "nibe", "fiume": "ribu", "albero": "arbore", "grotta": "grutta",
     # tempo, mesi, numeri
-    "oggi": "oje", "inverno": "iberru", "autunno": "attonzu", "aprile": "aprile",
+    "oggi": "oje", "notte": "notte", "inverno": "iberru", "autunno": "attonzu", "aprile": "aprile",
     "settembre": "capidanne", "ottobre": "Santu Gabinu", "novembre": "Sant’Andria",
     "quattro": "battor", "sette": "sette", "dieci": "deche", "mille": "mille",
     # aggettivi e verbi
     "freddo": "frittu", "ricco": "riccu", "stanco": "istraccu", "fare": "fachere", "vedere": "biere",
+    "essere": "èssere", "avere": "àere",
     "mangiare": "manicare", "bere": "buffare", "parlare": "faveddare", "aprire": "apperrere",
     # mestieri, paese, vestiti, campagna
     "prete": "pride", "servo": "teraccu", "piazza": "pratta", "bottega": "butteca", "sindaco": "sindicu",

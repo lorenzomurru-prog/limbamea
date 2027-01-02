@@ -353,7 +353,8 @@ FARINA_SOLO_PUBBLICHE = True
 # Decisioni prese a mano sulle voci in cui Farina corregge le fonti libere
 # Errori evidenti delle fonti libere: mannai è femminile (Apertium stesso lo
 # segna «sostantivo f.») ma la traduce «nonno».
-FONTI_CORREGGE = {"mannai": "nonna", "fizastru": "figliastro"}
+FONTI_CORREGGE = {"mannai": "nonna", "fizastru": "figliastro",
+                  "àere": "avere"}      # Apertium: «avere, essere» (ausiliare); nel corso essere = èssere
 
 FARINA_CORREGGE = {"muzère": "moglie", "balanzu": "guadagno, lucro", "tinu": "senno",
                    "trucu": "collo", "fracu": "odore, profumo",
@@ -596,7 +597,7 @@ def finalize(d, theme_of):
 
 # voci di Apertium da NON sostituire con la forma del corso: altro genere o altra
 # parte del discorso (neta = nipote femmina → netta; batiare, bestire sono verbi)
-DA_ESCLUSE = {"neta", "batiare", "bestire"}
+DA_ESCLUSE = {"neta", "batiare", "bestire", "tennere"}   # senza accenti
 
 
 def build_cursu(d, variety):

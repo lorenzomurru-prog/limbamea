@@ -570,7 +570,10 @@
     height: clamp(280px, calc(100vh - 412px), 520px);
     height: clamp(280px, calc(100dvh - 412px), 520px);
     margin-bottom: 18px;
-    touch-action: pan-y;
+    /* il gesto sulla pila lo gestisce l'app: se lo lasciassimo al browser,
+       su iPhone un trascinamento non perfettamente orizzontale diventerebbe
+       uno scorrimento della pagina e la card tornerebbe indietro */
+    touch-action: none;
   }
   .deck-card {
     position: absolute; inset: 0;
@@ -590,7 +593,8 @@
   .deck-card.top:active { cursor: grabbing; }
   .deck-card.animating { transition: transform 0.32s cubic-bezier(.22,.61,.36,1), opacity 0.32s; }
 
-  .dc-scroll { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+  .dc-scroll { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; touch-action: none; }
+  .dc-scroll.lunga { touch-action: pan-y; }     /* testo lungo: in verticale si legge */
   .dc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .dc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .dc-chip {
@@ -3279,6 +3283,10 @@ function traInputChanged() {
 }
 async function traduci() {
   const q = document.getElementById("traInput").value.trim();
+  // Apertium legge «Come stai» senza «?» come un paragone («comente a istas»):
+  // se la frase comincia come una domanda, la si manda con il punto interrogativo
+  const DOMANDA = /^(come|cosa|che|chi|dove|quando|perch[eé]|quanto|quanta|quanti|quante|quale|quali|comente|ite|itte|chie|ue|cando|proite|proitte|cantu)\b/i;
+  const aggiungiPunto = DOMANDA.test(q) && !/[?!.]$/.test(q);
   const box = document.getElementById("traOut"), txt = document.getElementById("traOutText"), note = document.getElementById("traNote");
   renderTraDict(q);
   if (!q) { box.hidden = true; return; }
@@ -3291,7 +3299,8 @@ async function traduci() {
   for (let i = 0; i < 30 && !BOC[v]; i++) await new Promise(r => setTimeout(r, 100));
   if (BOC[v]) buildTraIndex();
   // sardo → italiano: le forme della varietà diventano standard, che Apertium conosce
-  const verso = traDir === "sa-it" ? traSostituisci(q, traVarToLsc) : { out: q, fatti: [] };
+  const q2 = aggiungiPunto ? q + "?" : q;
+  const verso = traDir === "sa-it" ? traSostituisci(q2, traVarToLsc) : { out: q2, fatti: [] };
   const key = pair + "\n" + verso.out;
   const seq = ++traSeq;
   let out = traCache.get(key);
@@ -3784,44 +3793,58 @@ function renderIscoberi() {
 /* ---- trascinamento ---- */
 function attachDrag(el) {
   if (!el) return;
-  el.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".dc-speak")) return;
-    // lascia scorrere il testo lungo dentro la card
-    const sc = el.querySelector(".dc-scroll");
-    // se il testo della card è più alto dello spazio disponibile, il
-    // trascinamento verticale serve a leggerlo: in quel caso "preferida"
-    // resta disponibile solo dal pulsante ↑
-    const scrollable = sc ? sc.scrollHeight > sc.clientHeight + 2 : false;
-    dragging = { id: e.pointerId, x0: e.clientX, y0: e.clientY, el, moved: false, scrollable };
-    el.setPointerCapture(e.pointerId);
-  });
-  el.addEventListener("pointermove", (e) => {
-    if (!dragging || dragging.id !== e.pointerId) return;
-    const dx = e.clientX - dragging.x0, dy = e.clientY - dragging.y0;
-    if (!dragging.moved && Math.hypot(dx, dy) < 6) return;
-    const horiz = Math.abs(dx) > Math.abs(dy);
-    if (!horiz && dragging.scrollable) return;   // lascia leggere la card
-    dragging.moved = true;
-    el.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.045}deg)`;
-    setStamp(el, "know", horiz && dx < 0 ? Math.min(1, -dx / 90) : 0);
-    setStamp(el, "dunno", horiz && dx > 0 ? Math.min(1, dx / 90) : 0);
-    setStamp(el, "fav", !horiz && dy < 0 ? Math.min(1, -dy / 90) : 0);
-  });
-  const end = (e) => {
-    if (!dragging || dragging.id !== e.pointerId) return;
-    const dx = e.clientX - dragging.x0, dy = e.clientY - dragging.y0;
-    const horiz = Math.abs(dx) > Math.abs(dy);
-    const scrollable = dragging.scrollable;
-    dragging = null;
-    if (horiz && Math.abs(dx) > 90) return deckChoose(dx < 0 ? "know" : "dunno");
-    if (!horiz && !scrollable && dy < -90) return deckChoose("fav");
+  const sc = el.querySelector(".dc-scroll");
+  // se il testo della card è più alto dello spazio, il trascinamento verticale
+  // serve a leggerlo e «preferida» resta disponibile dal pulsante ↑
+  requestAnimationFrame(() => { if (sc) sc.classList.toggle("lunga", sc.scrollHeight > sc.clientHeight + 2); });
+  const reset = () => {
     el.classList.add("animating");
     el.style.transform = "";
     ["know", "dunno", "fav"].forEach(s => setStamp(el, s, 0));
     setTimeout(() => el.classList.remove("animating"), 320);
   };
-  el.addEventListener("pointerup", end);
-  el.addEventListener("pointercancel", end);
+  el.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".dc-speak") || e.button > 0) return;
+    const scrollable = !!(sc && sc.classList.contains("lunga"));
+    const t = performance.now();
+    dragging = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+                 t, vx: 0, vy: 0, el, moved: false, scrollable };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!dragging || dragging.id !== e.pointerId) return;
+    const now = performance.now(), dt = Math.max(1, now - dragging.t);
+    dragging.vx = (e.clientX - dragging.x) / dt; dragging.vy = (e.clientY - dragging.y) / dt;
+    dragging.x = e.clientX; dragging.y = e.clientY; dragging.t = now;
+    const dx = e.clientX - dragging.x0, dy = e.clientY - dragging.y0;
+    if (!dragging.moved && Math.hypot(dx, dy) < 8) return;
+    const horiz = Math.abs(dx) > Math.abs(dy);
+    if (!horiz && dragging.scrollable) return;   // lascia leggere la card
+    dragging.moved = true;
+    el.style.transform = `translate(${dx}px, ${horiz ? dy * 0.3 : dy}px) rotate(${dx * 0.045}deg)`;
+    setStamp(el, "know", horiz && dx < 0 ? Math.min(1, -dx / 80) : 0);
+    setStamp(el, "dunno", horiz && dx > 0 ? Math.min(1, dx / 80) : 0);
+    setStamp(el, "fav", !horiz && dy < 0 ? Math.min(1, -dy / 80) : 0);
+  });
+  el.addEventListener("pointerup", (e) => {
+    if (!dragging || dragging.id !== e.pointerId) return;
+    // posizioni e velocità dall'ultimo movimento vero, non dall'evento finale
+    const d = dragging; dragging = null;
+    const dx = d.x - d.x0, dy = d.y - d.y0;
+    const horiz = Math.abs(dx) > Math.abs(dy);
+    const lancio = 0.45;                          // px/ms: anche un colpo veloce e corto vale
+    if (horiz && (Math.abs(dx) > 80 || (Math.abs(dx) > 35 && Math.abs(d.vx) > lancio)))
+      return deckChoose(dx < 0 ? "know" : "dunno");
+    if (!horiz && !d.scrollable && (dy < -80 || (dy < -35 && d.vy < -lancio)))
+      return deckChoose("fav");
+    reset();
+  });
+  // gesto interrotto dal sistema (notifica, scorrimento…): la card torna al suo posto
+  el.addEventListener("pointercancel", (e) => {
+    if (!dragging || dragging.id !== e.pointerId) return;
+    dragging = null;
+    reset();
+  });
 }
 function setStamp(el, kind, v) {
   const s = el.querySelector(".dc-stamp." + kind);
